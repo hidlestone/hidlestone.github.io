@@ -384,9 +384,7 @@ skywalking 支持 dubbo，SpringCloud，SpringBoot 集成，代码无侵入，�
 &lt;li>&lt;code>右面 Storage&lt;/code>：负责数据的存储，支持多种存储类型。&lt;/li>
 &lt;/ul>
 &lt;p>Agent 负责收集日志传输数据，通过 GRPC 的方式传递给 OAP 进行分析并且存储到数据库中，最终通过 UI 界面将分析的统计报表、服务依赖、拓扑关系图展示出来。&lt;/p>
-&lt;h2 id="三服务端搭建">三、服务端搭建&lt;/h2>&lt;p>skywalking 同样是通过 jar 包方式启动，需要下载 jar 包，地址：
-&lt;a href="https://skywalking.apache.org/downloads/">https://skywalking.apache.org/downloads/&lt;/a>
-&lt;a href="https://archive.apache.org/dist/skywalking">https://archive.apache.org/dist/skywalking&lt;/a>&lt;/p>
+&lt;h2 id="三服务端搭建">三、服务端搭建&lt;/h2>&lt;p>skywalking 同样是通过 jar 包方式启动，需要下载 jar 包，地址：&lt;a href="https://skywalking.apache.org/downloads/">skywalking-downloads&lt;/a>、&lt;a href="https://archive.apache.org/dist/skywalking">skywalking&lt;/a>&lt;/p>
 &lt;h3 id="31下载安装包">3.1、下载安装包&lt;/h3>&lt;p>选择 V8.7.0 或其他版本，如下图：
 &lt;figure>
 &lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/1329934069.png" alt="" loading="lazy" />
@@ -401,7 +399,7 @@ skywalking 支持 dubbo，SpringCloud，SpringBoot 集成，代码无侵入，�
 &lt;li>&lt;code>webapp&lt;/code>：UI 服务的目录&lt;/li>
 &lt;/ul>
 &lt;h3 id="32配置修改">3.2、配置修改&lt;/h3>&lt;p>启动之前需要对配置文件做一些修改，修改如下：&lt;/p>
-&lt;h4 id="321configapplicationyml">3.2.1、&lt;code>/config/application.yml&lt;/code>&lt;/h4>&lt;p>这个是 oap 服务的配置文件，需要修改注册中心为 nacos，如下图：
+&lt;h4 id="321configapplicationyml">3.2.1、&lt;code>/config/application.yml&lt;/code>&lt;/h4>&lt;p>这个是 oap 服务的配置文件，需要修改注册中心为 nacos，如下图：&lt;br>
 &lt;figure>
 &lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/4164600329.png" alt="" loading="lazy" />
 &lt;/figure>
@@ -420,12 +418,10 @@ skywalking 支持 dubbo，SpringCloud，SpringBoot 集成，代码无侵入，�
 &lt;pre tabindex="0">&lt;code>-javaagent:E:\SOFTWARE\skywalking\apache-skywalking-apm-bin\agent\skywalking-agent.jar
 -Dskywalking.agent.service_name=jeecg-cloud-gateway
 -Dskywalking.collector.backend_service=localhost:11800
-&lt;/code>&lt;/pre>&lt;p>上述命令解析如下：&lt;/p>
-&lt;ul>
-&lt;li>&lt;code>-javaagent&lt;/code>：指定 skywalking 中的 agent 中的 skywalking-agent.jar 的路径。&lt;/li>
-&lt;li>&lt;code>-Dskywalking.agent.service_name&lt;/code>：指定在 skywalking 中的服务名称，一般是微服务的 &lt;code>spring.application.name&lt;/code>。&lt;/li>
-&lt;li>&lt;code>-Dskywalking.collector.backend_service&lt;/code>：指定 oap 服务绑定的地址，由于这里是本地，并且 oap 服务默认的端口是 11800，因此只需要配置为 127.0.0.1:11800。&lt;/li>
-&lt;/ul>
+&lt;/code>&lt;/pre>&lt;p>上述命令解析如下：
+&lt;code>-javaagent&lt;/code>：指定 skywalking 中的 agent 中的 skywalking-agent.jar 的路径。&lt;br>
+&lt;code>-Dskywalking.agent.service_name&lt;/code>：指定在 skywalking 中的服务名称，一般是微服务的 &lt;code>spring.application.name&lt;/code>。&lt;br>
+&lt;code>-Dskywalking.collector.backend_service&lt;/code>：指定 oap 服务绑定的地址，由于这里是本地，并且 oap 服务默认的端口是 11800，因此只需要配置为 127.0.0.1:11800。&lt;/p>
 &lt;h2 id="五数据持久化">五、数据持久化&lt;/h2>&lt;p>服务端重启之后，这些链路追踪数据将会丢失了，因为 skywalking 默认持久化的方式是存储在内存中。
 当然这里也是可以通过插拔方式的替换掉存储中间件，企业中往往是使用 ES 存储，此处介绍一下 MySQL 的方式存储。&lt;/p>
 &lt;h3 id="51修改配置文件">5.1、修改配置文件&lt;/h3>&lt;p>修改 &lt;code>config/application.yml&lt;/code> 文件中的存储方式，总共需要修改两处地方。
@@ -506,8 +502,8 @@ plugin.toolkit.log.grpc.reporter.upstream_timeout=${SW_GRPC_LOG_GRPC_UPSTREAM_TI
 &lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/1866713431.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
-&lt;p>参考：
-&lt;a href="https://skyapm.github.io/document-cn-translation-of-skywalking/zh/8.0.0/">SkyWalking 8 官方文档&lt;/a>
+&lt;p>Reference&lt;br>
+&lt;a href="https://skyapm.github.io/document-cn-translation-of-skywalking/zh/8.0.0/">SkyWalking 8 官方文档&lt;/a>&lt;br>
 &lt;a href="https://juejin.cn/post/7463100653365329920">Skywalking增加登录认证和日志收集&lt;/a>&lt;/p></description></item><item><title>Mapstruct</title><link>https://hidlestone.github.io/blog/infrastructure/component/mapstruct/</link><pubDate>Fri, 28 Jul 2023 16:04:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/mapstruct/</guid><description>&lt;h2 id="一简介">一、简介&lt;/h2>&lt;p>MapStruct 是一个 Java 注释处理器，用于生成类型安全的 bean 映射类。&lt;br>
 定义一个映射器接口，该接口声明任何必需的映射方法。在编译期间，MapStruct 将生成此接口的实现。此实现使用简单的 Java 方法调用在源对象和目标对象之间进行映射，即没有反射或类似内容。&lt;br>
 与手动编写映射代码相比，MapStruct 通过生成繁琐且易于出错的代码来节省时间。遵循配置方法上的约定，MapStruct 使用合理的默认值，但在配置或实现特殊行为时不加理会。&lt;br>
@@ -525,16 +521,16 @@ plugin.toolkit.log.grpc.reporter.upstream_timeout=${SW_GRPC_LOG_GRPC_UPSTREAM_TI
 &lt;/ul>
 &lt;h2 id="二设置">二、设置&lt;/h2>&lt;p>MapStruct 是基于 JSR 269 的 Java 注释处理器，因此可以在命令行构建（javac，Ant，Maven 等）以及您的 IDE 中使用。&lt;br>
 它包含以下工件：&lt;/p>
-&lt;pre tabindex="0">&lt;code>org.mapstruct：mapstruct：包含必需的注释，例如@Mapping
+&lt;pre tabindex="0">&lt;code>org.mapstruct：mapstruct：包含必需的注释，例如 @Mapping
 org.mapstruct：mapstruct-processor：包含注释处理器，该注释处理器生成映射器实现
-&lt;/code>&lt;/pre>&lt;h3 id="21maven">2.1、Maven&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-xml" data-lang="xml">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapStruct依赖 高性能对象映射--&amp;gt;&lt;/span>
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct核心--&amp;gt;&lt;/span>
+&lt;/code>&lt;/pre>&lt;h3 id="21maven">2.1、Maven&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-xml" data-lang="xml">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapStruct 依赖 高性能对象映射--&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct 核心--&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;dependency&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;groupId&amp;gt;&lt;/span>org.mapstruct&lt;span style="color:#f92672">&amp;lt;/groupId&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;artifactId&amp;gt;&lt;/span>mapstruct&lt;span style="color:#f92672">&amp;lt;/artifactId&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;version&amp;gt;&lt;/span>1.5.0.Beta1&lt;span style="color:#f92672">&amp;lt;/version&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;/dependency&amp;gt;&lt;/span>
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct编译--&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct 编译--&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;dependency&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;groupId&amp;gt;&lt;/span>org.mapstruct&lt;span style="color:#f92672">&amp;lt;/groupId&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;artifactId&amp;gt;&lt;/span>mapstruct-processor&lt;span style="color:#f92672">&amp;lt;/artifactId&amp;gt;&lt;/span>
@@ -547,7 +543,7 @@ org.mapstruct：mapstruct-processor：包含注释处理器，该注释处理器
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;version&amp;gt;&lt;/span>${lombok.version}&lt;span style="color:#f92672">&amp;lt;/version&amp;gt;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> // 版本号 1.18.12
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;/dependency&amp;gt;&lt;/span>
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>idea 中下载 &lt;strong>mapstruct support&lt;/strong> 插件，安装重启 Idea 。&lt;/p>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>idea 中下载 &lt;code>mapstruct support&lt;/code> 插件，安装重启 Idea 。&lt;/p>
 &lt;h2 id="三映射器">三、映射器&lt;/h2>&lt;h3 id="31基本映射">3.1、基本映射&lt;/h3>&lt;p>要创建映射器，只需使用所需的映射方法定义一个 Java 接口，并用注释对其进行 org.mapstruct.Mapper 注释： &lt;br>
 该 @Mapper 注释将使得 MapStruct 代码生成器创建的执行 PersonMapper 过程中生成时的界面。 &lt;br>
 在生成的方法实现中，源类型（例如 Person）的所有可读属性都将被复制到目标类型（例如 PersonDTO）的相应属性中：&lt;/p>
@@ -622,7 +618,7 @@ org.mapstruct：mapstruct-processor：包含注释处理器，该注释处理器
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#75715e">// PersonDTO(describe=测试, id=null, personName=张三, age=18, source=100, height=170.5)&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="32指定默认值">3.2、指定默认值&lt;/h3>&lt;p>在 @Mapper 接口类里面的转换方法上添加 @Mapping 注解。&lt;br>
-target() 必须添加，source() 可以不添加，则直接使用 defaultValue。&lt;/p>
+target () 必须添加，source () 可以不添加，则直接使用 defaultValue。&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, defaultValue &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;默认值&amp;#34;&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>生成的impl：&lt;/p>
@@ -653,7 +649,7 @@ target() 必须添加，source() 可以不添加，则直接使用 defaultValue�
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, defaultValue &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;默认值&amp;#34;&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,expression &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;java(new java.util.Date())&amp;#34;&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="34dateformat">3.4、dateFormat()&lt;/h3>&lt;p>如果属性从字符串映射到日期，则该格式字符串可由 SimpleDateFormat 处理，反之亦然。当映射枚举常量时，将忽略所有其他属性类型。&lt;/p>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="34dateformat-">3.4、dateFormat ()&lt;/h3>&lt;p>如果属性从字符串映射到日期，则该格式字符串可由 SimpleDateFormat 处理，反之亦然。当映射枚举常量时，将忽略所有其他属性类型。&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>....
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span> ,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>, dateFormat &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
@@ -725,9 +721,7 @@ target() 必须添加，source() 可以不添加，则直接使用 defaultValue�
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@InheritInverseConfiguration&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>Person &lt;span style="color:#a6e22e">conver&lt;/span>(PersonDTO dto);
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>...
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="38逆映射-1">3.8、逆映射&lt;/h3>&lt;p>在双向映射的情况下，例如从实体到 DTO 以及从 DTO 到实体，前向方法和反向方法的映射规则通常是相似的，并且可以通过切换 source 和来简单地反转 target。&lt;br>
-使用注释 &lt;code>@InheritInverseConfiguration&lt;/code> 表示方法应继承相应反向方法的反向配置。&lt;/p>
-&lt;h3 id="39继承与共享配置">3.9、继承与共享配置&lt;/h3>&lt;h4 id="391继承配置">3.9.1、继承配置&lt;/h4>&lt;p>方法级配置注解，例如&lt;code>@Mapping，@BeanMapping，@IterableMapping&lt;/code>，等等，都可以继承从一个映射方法的类似使用注释方法&lt;code>@InheritConfiguration&lt;/code>：&lt;/p>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="39继承与共享配置">3.9、继承与共享配置&lt;/h3>&lt;h4 id="391继承配置">3.9.1、继承配置&lt;/h4>&lt;p>方法级配置注解，例如&lt;code>@Mapping，@BeanMapping，@IterableMapping&lt;/code>，等等，都可以继承从一个映射方法的类似使用注释方法&lt;code>@InheritConfiguration&lt;/code>：&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">CarMapper&lt;/span> {
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;numberOfSeats&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;seatCount&amp;#34;&lt;/span>)
@@ -815,7 +809,7 @@ collectionMappingStrategy(): 集合类型映射策略。
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,qualifiedBy &lt;span style="color:#f92672">=&lt;/span> DateFormat.&lt;span style="color:#a6e22e">class&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="43使用namd">4.3、使用@namd&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">DateFormtUtil&lt;/span> {
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="43使用-named">4.3、使用 @named&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">DateFormtUtil&lt;/span> {
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Named&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;dateToString&amp;#34;&lt;/span>)
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">static&lt;/span> String &lt;span style="color:#a6e22e">dateToString&lt;/span>(Date date){
@@ -905,8 +899,8 @@ collectionMappingStrategy(): 集合类型映射策略。
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> modelMapper.&lt;span style="color:#a6e22e">conver&lt;/span>(model);
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="七高级运用">七、高级运用&lt;/h2>&lt;h3 id="71spi的运用">7.1、spi的运用&lt;/h3>&lt;p>&lt;a href="https://mapstruct.org/documentation/stable/reference/html/#using-spi">官方文档 关于spi的运用描述&lt;/a>&lt;/p>
-&lt;h3 id="72freemarker生成代码">7.2、freemarker生成代码&lt;/h3>&lt;p>&lt;a href="https://github.com/mapstruct/mapstruct-examples/tree/main/mapstruct-mapper-repo">github链接&lt;/a>&lt;/p></description></item><item><title>Liquibase</title><link>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</link><pubDate>Mon, 26 Jun 2023 16:09:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</guid><description>&lt;h2 id="一介绍">一、介绍&lt;/h2>&lt;p>Liquibase 是一个用于跟踪，管理和应用数据库变化的开源的数据库重构工具。它将所有数据库的变化(包括结构和数据) 都保存在XML文件中，便于版本控制。&lt;br>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="七高级运用">七、高级运用&lt;/h2>&lt;h3 id="71spi-的运用">7.1、spi 的运用&lt;/h3>&lt;p>&lt;a href="https://mapstruct.org/documentation/stable/reference/html/#using-spi">官方文档 关于 spi 的运用描述&lt;/a>&lt;/p>
+&lt;h3 id="72freemarker-生成代码">7.2、freemarker 生成代码&lt;/h3>&lt;p>&lt;a href="https://github.com/mapstruct/mapstruct-examples/tree/main/mapstruct-mapper-repo">mapstruct-mapper-repo&lt;/a>&lt;/p></description></item><item><title>Liquibase</title><link>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</link><pubDate>Mon, 26 Jun 2023 16:09:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</guid><description>&lt;h2 id="一介绍">一、介绍&lt;/h2>&lt;p>Liquibase 是一个用于跟踪，管理和应用数据库变化的开源的数据库重构工具。它将所有数据库的变化(包括结构和数据) 都保存在XML文件中，便于版本控制。&lt;br>
 会在目标数据库生成一张表 &lt;code>DATABASECHANGELOG&lt;/code> 来管理版本。&lt;br>
 管理的数据最小单元为 &lt;code>changeSet&lt;/code> ，通过日志文件的形式记录数据库的变更，然后执行日志文件中的修改，将数据库更新或回滚到一致的状态。所以变更日志文件一般不可更改，liquibase也自带校验其是否被变更的操作。&lt;/p>
 &lt;h2 id="二基本规范">二、基本规范&lt;/h2>&lt;ul>
