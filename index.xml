@@ -367,7 +367,546 @@ git push origin main
 &lt;figure>
 &lt;img src="https://hidlestone.github.io/images/tool/Fork%20%e5%bc%80%e6%ba%90%e9%a1%b9%e7%9b%ae/2805186859.jpg" alt="" loading="lazy" />
 &lt;/figure>
-&lt;/p></description></item><item><title>Liquibase</title><link>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</link><pubDate>Mon, 26 Jun 2023 16:09:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</guid><description>&lt;h2 id="一介绍">一、介绍&lt;/h2>&lt;p>Liquibase 是一个用于跟踪，管理和应用数据库变化的开源的数据库重构工具。它将所有数据库的变化(包括结构和数据) 都保存在XML文件中，便于版本控制。&lt;br>
+&lt;/p></description></item><item><title>Skywalking</title><link>https://hidlestone.github.io/blog/infrastructure/component/skywalking/</link><pubDate>Fri, 21 Mar 2025 10:48:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/skywalking/</guid><description>&lt;h2 id="一skywalking">一、Skywalking&lt;/h2>&lt;p>skywalking 是一个优秀的国产开源框架，2015 年由个人吴晟（华为开发者）开源 ， 2017 年加入 Apache 孵化器。
+skywalking 支持 dubbo，SpringCloud，SpringBoot 集成，代码无侵入，通信方式采用 GRPC，性能较好，实现方式是 java 探针，支持告警，支持 JVM 监控，支持全局调用统计等等，功能较完善。&lt;/p>
+&lt;h2 id="二skywalking--spring-cloud-sleuthzipkin">二、Skywalking &amp;amp; Spring Cloud Sleuth+ZipKin&lt;/h2>&lt;p>Skywalking 相比于 zipkin 还是有很大的优势的，如下：
+1、Skywalking 采用字节码增强的技术实现代码无侵入，zipKin 代码侵入性比较高。
+2、Skywalking 功能比较丰富，报表统计，UI 界面更加人性化。&lt;/p>
+&lt;h2 id="三skywalking-架构">三、Skywalking 架构&lt;/h2>&lt;p>skywalking 和 zipkin 一样，也分为服务端和客户端，服务端负责收集日志数据并且展示，架构如下：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/2942540513.png" alt="" loading="lazy" />
+&lt;/figure>
+上述架构图中主要分为四个部分，如下：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>上面的 Agent&lt;/code>：负责收集日志数据，并且传递给中间的 OAP 服务器&lt;/li>
+&lt;li>&lt;code>中间的 OAP&lt;/code>：负责接收 Agent 发送的 Tracing 和 Metric 的数据信息，然后进行分析 (Analysis Core) ，存储到外部存储器 ( Storage )，最终提供查询 ( Query ) 功能。&lt;/li>
+&lt;li>&lt;code>左面的 UI&lt;/code>：负责提供 web 控制台，查看链路，查看各种指标，性能等等。&lt;/li>
+&lt;li>&lt;code>右面 Storage&lt;/code>：负责数据的存储，支持多种存储类型。&lt;/li>
+&lt;/ul>
+&lt;p>Agent 负责收集日志传输数据，通过 GRPC 的方式传递给 OAP 进行分析并且存储到数据库中，最终通过 UI 界面将分析的统计报表、服务依赖、拓扑关系图展示出来。&lt;/p>
+&lt;h2 id="三服务端搭建">三、服务端搭建&lt;/h2>&lt;p>skywalking 同样是通过 jar 包方式启动，需要下载 jar 包，地址：
+&lt;a href="https://skywalking.apache.org/downloads/">https://skywalking.apache.org/downloads/&lt;/a>
+&lt;a href="https://archive.apache.org/dist/skywalking">https://archive.apache.org/dist/skywalking&lt;/a>&lt;/p>
+&lt;h3 id="31下载安装包">3.1、下载安装包&lt;/h3>&lt;p>选择 V8.7.0 或其他版本，如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/1329934069.png" alt="" loading="lazy" />
+&lt;/figure>
+重要的目录结构分析如下：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>agent&lt;/code>：客户端需要指定的目录，其中有一个 jar，就是负责和客户端整合收集日志&lt;/li>
+&lt;li>&lt;code>bin&lt;/code>：服务端启动的脚本&lt;/li>
+&lt;li>&lt;code>config&lt;/code>：一些配置文件的目录&lt;/li>
+&lt;li>&lt;code>logs&lt;/code>：oap 服务的日志目录&lt;/li>
+&lt;li>&lt;code>oap-libs&lt;/code>：oap 所需的依赖目录&lt;/li>
+&lt;li>&lt;code>webapp&lt;/code>：UI 服务的目录&lt;/li>
+&lt;/ul>
+&lt;h3 id="32配置修改">3.2、配置修改&lt;/h3>&lt;p>启动之前需要对配置文件做一些修改，修改如下：&lt;/p>
+&lt;h4 id="321configapplicationyml">3.2.1、&lt;code>/config/application.yml&lt;/code>&lt;/h4>&lt;p>这个是 oap 服务的配置文件，需要修改注册中心为 nacos，如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/4164600329.png" alt="" loading="lazy" />
+&lt;/figure>
+配置 1：修改默认注册中心选择 nacos，这样就不用在启动参数中指定了。
+配置 2：修改 nacos 的相关配置，由于陈某是本地的，则不用改动，根据自己情况修改。&lt;/p>
+&lt;h4 id="322webappwebappyml">3.2.2、&lt;code>webapp/webapp.yml&lt;/code>&lt;/h4>&lt;p>这个是 UI 服务的配置文件，其中有一个 &lt;code>server.port&lt;/code> 配置，是 UI 服务的端口，默认 8080，可将其改成 8081，避免端口冲突。&lt;/p>
+&lt;h3 id="33启动服务">3.3、启动服务&lt;/h3>&lt;p>启动命令在 /bin 目录下，这里需要启动两个服务，如下：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>oap 服务&lt;/code>：对应的启动脚本 oapService.bat，Linux 下对应的后缀是 sh。&lt;/li>
+&lt;li>&lt;code>UI 服务&lt;/code>：对应的启动脚本 webappService.bat，Linux 下对应的后缀是 sh。&lt;/li>
+&lt;/ul>
+&lt;p>当然还有一个 &lt;code>startup.bat&lt;/code> 启动文件，可以直接启动上述两个服务，我们可以直接使用这个脚本，直接双击，将会弹出两个窗口则表示启动成功。
+此时直接访问：&lt;code>http://localhost:8888/&lt;/code>，直接进入 UI 端。&lt;/p>
+&lt;h2 id="四客户端搭建">四、客户端搭建&lt;/h2>&lt;p>客户端也就是单个微服务，由于 Skywalking 采用字节码增强技术，因此对于微服务无代码侵入，只要是普通的微服务即可，不需要引入什么依赖。
+想要传输数据必须借助 skywalking 提供的 agent，只需要在启动参数指定即可，命令如下：&lt;/p>
+&lt;pre tabindex="0">&lt;code>-javaagent:E:\SOFTWARE\skywalking\apache-skywalking-apm-bin\agent\skywalking-agent.jar
+-Dskywalking.agent.service_name=jeecg-cloud-gateway
+-Dskywalking.collector.backend_service=localhost:11800
+&lt;/code>&lt;/pre>&lt;p>上述命令解析如下：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>-javaagent&lt;/code>：指定 skywalking 中的 agent 中的 skywalking-agent.jar 的路径。&lt;/li>
+&lt;li>&lt;code>-Dskywalking.agent.service_name&lt;/code>：指定在 skywalking 中的服务名称，一般是微服务的 &lt;code>spring.application.name&lt;/code>。&lt;/li>
+&lt;li>&lt;code>-Dskywalking.collector.backend_service&lt;/code>：指定 oap 服务绑定的地址，由于这里是本地，并且 oap 服务默认的端口是 11800，因此只需要配置为 127.0.0.1:11800。&lt;/li>
+&lt;/ul>
+&lt;h2 id="五数据持久化">五、数据持久化&lt;/h2>&lt;p>服务端重启之后，这些链路追踪数据将会丢失了，因为 skywalking 默认持久化的方式是存储在内存中。
+当然这里也是可以通过插拔方式的替换掉存储中间件，企业中往往是使用 ES 存储，此处介绍一下 MySQL 的方式存储。&lt;/p>
+&lt;h3 id="51修改配置文件">5.1、修改配置文件&lt;/h3>&lt;p>修改 &lt;code>config/application.yml&lt;/code> 文件中的存储方式，总共需要修改两处地方。
+修改默认的存储方式为 mysql，如下：&lt;/p>
+&lt;pre tabindex="0">&lt;code>storage:
+selector: ${SW_STORAGE:h2}
+&lt;/code>&lt;/pre>&lt;p>修改 Mysql 相关的信息，比如用户名、密码等，如下：&lt;/p>
+&lt;pre tabindex="0">&lt;code>mysql:
+properties:
+jdbcUrl: ${SW_JDBC_URL:&amp;#34;jdbc:mysql://localhost:306/skywalking?ueUnicode-truescharacterEncoding=Unp-8 serverimezone=Asia/shanghai&amp;#34;}
+dataSource.user: ${SW_DATA_SOURCE_USER:root}
+dataSource.password: ${SW_DATA_SOURCE_PASSWORD:root@1234}
+dataSource.cachePrepStmts: ${SW_DATA_SOURCE_CACHE_PREP_STMTS:true}
+dataSource.prepStmtCacheSize: ${SW_DATA_SOURCE_PREP_STMT_CACHE_SQL_SIZE:250}
+dataSource.prepStmtCacheSqlLimit: ${SW_DATA_SOURCE_PREP_STMT_CACHE_SQL_LIMIT:2048}
+dataSource.useServerPrepStmts: ${SW_DATA_SOURCE_USE_SERVER_PREP_STMTS:true}
+metadataQueryMaxSize: ${SW_STORAGE_MYSQL_QUERY_MAX_SIZE:5000}
+maxSizeOfArrayColumn: ${SW_STORAGE_MAX_SIZE_OF_ARRAY_COLUMN:20}
+numOfSearchableValuesPerTag: ${SW_STORAGE_NUM_OF_SEARCHABLE_VALUES_PER_TAG:2}
+&lt;/code>&lt;/pre>&lt;h3 id="52添加-mysql-的-jdbc-依赖">5.2、添加 MySQL 的 jdbc 依赖&lt;/h3>&lt;p>默认的 oap 中是没有 jdbc 驱动依赖，因此需要我们手动添加一下，只需要将驱动的 jar 放在 oap-libs 文件夹中：&lt;code>mysql-connector-java-8.0.15.jar&lt;/code>
+已经配置完成，启动服务端，在 skywalking 这个数据库中将会自动创建表。&lt;/p>
+&lt;h2 id="六日志监控">六、日志监控&lt;/h2>&lt;p>在 skywalking 的 UI 端有一个日志的模块，用于收集客户端的日志，默认是没有数据的，那么需要如何将日志数据传输到 skywalking 中呢？
+日志框架的种类很多，比较出名的有 log4j，logback，log4j2，此处以 logback 为例子介绍一下如何配置。&lt;/p>
+&lt;h3 id="61添加依赖">6.1、添加依赖&lt;/h3>&lt;p>根据官方文档，需要先添加依赖，如下：&lt;/p>
+&lt;pre tabindex="0">&lt;code>&amp;lt;dependency&amp;gt;
+&amp;lt;groupId&amp;gt;org.apache.skywalking&amp;lt;/groupId&amp;gt;
+&amp;lt;artifactId&amp;gt;apm-toolkit-logback-1.x&amp;lt;/artifactId&amp;gt;
+&amp;lt;version&amp;gt;${project.release.version}&amp;lt;/version&amp;gt;
+&amp;lt;/dependency&amp;gt;
+&lt;/code>&lt;/pre>&lt;h3 id="62添加配置文件">6.2、添加配置文件&lt;/h3>&lt;p>新建一个 &lt;code>logback-spring.xml&lt;/code> 放在 resource 目录下，配置如下图：&lt;/p>
+&lt;pre tabindex="0">&lt;code>&amp;lt;configuration scan=&amp;#34;true&amp;#34; scanPeriod=&amp;#34; 5 seconds&amp;#34;&amp;gt;
+&amp;lt;appender name=&amp;#34;STDOUT&amp;#34; class=&amp;#34;ch.qos.logback.core.ConsoleAppender&amp;#34;&amp;gt;
+&amp;lt;encoder class=&amp;#34;ch.qos.logback.core.encoder.LayoutWrappingEncoder&amp;#34;&amp;gt;
+&amp;lt;layout class=&amp;#34;org.apache.skywalking.apm.toolkit.log.logback.v1.x.mdc.TraceIdMDCPatternLogbackLayout&amp;#34;&amp;gt;
+&amp;lt;Pattern&amp;gt;%d{yyyy-MM-dd HH:mm:ss.SSS} [%X{tid}] [%thread] %-5level %logger{36} -%msg%n&amp;lt;/Pattern&amp;gt;
+&amp;lt;!-- 或者 --&amp;gt;
+&amp;lt;pattern&amp;gt;%d{yyyy-MM-dd HH:mm:ss.SSS} %boldMagenta([%tid]) [%thread] %highlight(%-5level) %cyan(%logger{50}:%L) - %msg%n&amp;lt;/pattern&amp;gt;
+&amp;lt;/layout&amp;gt;
+&amp;lt;/encoder&amp;gt;
+&amp;lt;/appender&amp;gt;
+&amp;lt;appender name=&amp;#34;ASYNC&amp;#34; class=&amp;#34;ch.qos.logback.classic.AsyncAppender&amp;#34;&amp;gt;
+&amp;lt;discardingThreshold&amp;gt;0&amp;lt;/discardingThreshold&amp;gt;
+&amp;lt;queueSize&amp;gt;1024&amp;lt;/queueSize&amp;gt;
+&amp;lt;neverBlock&amp;gt;true&amp;lt;/neverBlock&amp;gt;
+&amp;lt;appender-ref ref=&amp;#34;STDOUT&amp;#34;/&amp;gt;
+&amp;lt;/appender&amp;gt;
+&amp;lt;root level=&amp;#34;INFO&amp;#34;&amp;gt;
+&amp;lt;appender-ref ref=&amp;#34;ASYNC&amp;#34;/&amp;gt;
+&amp;lt;/root&amp;gt;
+&amp;lt;/configuration&amp;gt;
+&lt;/code>&lt;/pre>&lt;p>当你使用 &lt;code>-javaagent&lt;/code> 激活 skywalking tracer 后，logback 将会输出 traceId（如果存在的话）。如果 tracer 未激活，输出将是 TID: N/A。
+注意：
+如果 agent 和 oap 服务不在同一台服务器上，需要在 &lt;code>/agent/config/agent.config&lt;/code> 配置文件末尾添加如下配置：&lt;/p>
+&lt;pre tabindex="0">&lt;code>plugin.toolkit.log.grpc.reporter.server_host=${SW_GRPC_LOG_SERVER_HOST:10.10.10.1}
+plugin.toolkit.log.grpc.reporter.server_port=${SW_GRPC_LOG_SERVER_PORT:11800}
+plugin.toolkit.log.grpc.reporter.max_message_size=${SW_GRPC_LOG_MAX_MESSAGE_SIZE:10485760}
+plugin.toolkit.log.grpc.reporter.upstream_timeout=${SW_GRPC_LOG_GRPC_UPSTREAM_TIMEOUT:30}
+&lt;/code>&lt;/pre>&lt;p>&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/2459429691.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="七性能剖析">七、性能剖析&lt;/h2>&lt;p>skywalking 在性能剖析方面真的是非常强大，提供到基于堆栈的分析结果，能够让运维人员一眼定位到问题。
+新建一个 /order/list 接口，代码中休眠了 2 秒，看看如何在 skywalking 中定位这个问题。
+在性能剖析模块 -&amp;gt; 新建任务 -&amp;gt; 选择服务、填写端点、监控时间，操作如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/2876132198.png" alt="" loading="lazy" />
+&lt;/figure>
+选择这个任务将会出现监控到的数据，如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/2830506662.png" alt="" loading="lazy" />
+&lt;/figure>
+上图中可以看到 &lt;code>{GET}/order/list&lt;/code> 这个接口上耗费了2秒以上，因此选择这个接口点击分析，可以看到详细的堆栈信息，如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/240778661.png" alt="" loading="lazy" />
+&lt;/figure>
+如何定位到睡眠 2 秒钟的那一行代码，直接往下翻，如下图：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/Skywalking/1866713431.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;p>参考：
+&lt;a href="https://skyapm.github.io/document-cn-translation-of-skywalking/zh/8.0.0/">SkyWalking 8 官方文档&lt;/a>
+&lt;a href="https://juejin.cn/post/7463100653365329920">Skywalking增加登录认证和日志收集&lt;/a>&lt;/p></description></item><item><title>Mapstruct</title><link>https://hidlestone.github.io/blog/infrastructure/component/mapstruct/</link><pubDate>Fri, 28 Jul 2023 16:04:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/mapstruct/</guid><description>&lt;h2 id="一简介">一、简介&lt;/h2>&lt;p>MapStruct 是一个 Java 注释处理器，用于生成类型安全的 bean 映射类。&lt;br>
+定义一个映射器接口，该接口声明任何必需的映射方法。在编译期间，MapStruct 将生成此接口的实现。此实现使用简单的 Java 方法调用在源对象和目标对象之间进行映射，即没有反射或类似内容。&lt;br>
+与手动编写映射代码相比，MapStruct 通过生成繁琐且易于出错的代码来节省时间。遵循配置方法上的约定，MapStruct 使用合理的默认值，但在配置或实现特殊行为时不加理会。&lt;br>
+与动态映射框架相比，MapStruct 具有以下优点：&lt;/p>
+&lt;ul>
+&lt;li>1、通过使用普通方法调用（settter/getter）而不是反射来快速执行&lt;/li>
+&lt;li>2、编译时类型安全性：只能映射相互映射的对象和属性，不能将 order 实体意外映射到 customer DTO 等。&lt;/li>
+&lt;li>3、如果有如下问题，编译时会抛出异常
+&lt;ul>
+&lt;li>映射不完整（并非所有目标属性都被映射）&lt;/li>
+&lt;li>映射不正确（找不到正确的映射方法或类型转换）&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>4、可以通过 freemarker 定制化开发&lt;/li>
+&lt;/ul>
+&lt;h2 id="二设置">二、设置&lt;/h2>&lt;p>MapStruct 是基于 JSR 269 的 Java 注释处理器，因此可以在命令行构建（javac，Ant，Maven 等）以及您的 IDE 中使用。&lt;br>
+它包含以下工件：&lt;/p>
+&lt;pre tabindex="0">&lt;code>org.mapstruct：mapstruct：包含必需的注释，例如@Mapping
+org.mapstruct：mapstruct-processor：包含注释处理器，该注释处理器生成映射器实现
+&lt;/code>&lt;/pre>&lt;h3 id="21maven">2.1、Maven&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-xml" data-lang="xml">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapStruct依赖 高性能对象映射--&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct核心--&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;groupId&amp;gt;&lt;/span>org.mapstruct&lt;span style="color:#f92672">&amp;lt;/groupId&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;artifactId&amp;gt;&lt;/span>mapstruct&lt;span style="color:#f92672">&amp;lt;/artifactId&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;version&amp;gt;&lt;/span>1.5.0.Beta1&lt;span style="color:#f92672">&amp;lt;/version&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;/dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">&amp;lt;!--mapstruct编译--&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;groupId&amp;gt;&lt;/span>org.mapstruct&lt;span style="color:#f92672">&amp;lt;/groupId&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;artifactId&amp;gt;&lt;/span>mapstruct-processor&lt;span style="color:#f92672">&amp;lt;/artifactId&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;version&amp;gt;&lt;/span>1.5.0.Beta1&lt;span style="color:#f92672">&amp;lt;/version&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;/dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>Lombok 依赖：（版本最好在 1.16.16 以上，否则会出现问题）通常是和 lombok 一起使用。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-xml" data-lang="xml">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;groupid&amp;gt;&lt;/span>org.projectlombok&lt;span style="color:#f92672">&amp;lt;/groupid&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;artifactid&amp;gt;&lt;/span>lombok&lt;span style="color:#f92672">&amp;lt;/artifactid&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">&amp;lt;version&amp;gt;&lt;/span>${lombok.version}&lt;span style="color:#f92672">&amp;lt;/version&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> // 版本号 1.18.12
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">&amp;lt;/dependency&amp;gt;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>idea 中下载 &lt;strong>mapstruct support&lt;/strong> 插件，安装重启 Idea 。&lt;/p>
+&lt;h2 id="三映射器">三、映射器&lt;/h2>&lt;h3 id="31基本映射">3.1、基本映射&lt;/h3>&lt;p>要创建映射器，只需使用所需的映射方法定义一个 Java 接口，并用注释对其进行 org.mapstruct.Mapper 注释： &lt;br>
+该 @Mapper 注释将使得 MapStruct 代码生成器创建的执行 PersonMapper 过程中生成时的界面。 &lt;br>
+在生成的方法实现中，源类型（例如 Person）的所有可读属性都将被复制到目标类型（例如 PersonDTO）的相应属性中：&lt;/p>
+&lt;ul>
+&lt;li>当一个属性与其目标实体对应的名称相同时，它将被隐式映射。&lt;/li>
+&lt;li>当属性在目标实体中具有不同的名称时，可以通过 @Mapping 注释指定其名称。&lt;/li>
+&lt;/ul>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Data&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">Person&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> String describe;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String id;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String name;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> &lt;span style="color:#66d9ef">int&lt;/span> age;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> BigDecimal source;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> &lt;span style="color:#66d9ef">double&lt;/span> height;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Date createTime;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Data&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">PersonDTO&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> String describe;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Long id;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String personName;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String age;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String source;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String height;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// mapper&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;name&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;personName&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;id&amp;#34;&lt;/span>, ignore &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">true&lt;/span>) &lt;span style="color:#75715e">// 忽略id，不进行映射&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>生成的实现类：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">PersonMapperImpl&lt;/span> &lt;span style="color:#66d9ef">implements&lt;/span> PersonMapper {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#a6e22e">PersonMapperImpl&lt;/span>() {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">if&lt;/span> (person &lt;span style="color:#f92672">==&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span>) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span>;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> } &lt;span style="color:#66d9ef">else&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO personDTO &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> PersonDTO();
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setDescribe&lt;/span>(person.&lt;span style="color:#a6e22e">getDescribe&lt;/span>());
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">if&lt;/span> (person.&lt;span style="color:#a6e22e">getId&lt;/span>() &lt;span style="color:#f92672">!=&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span>) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setId&lt;/span>(Long.&lt;span style="color:#a6e22e">parseLong&lt;/span>(person.&lt;span style="color:#a6e22e">getId&lt;/span>()));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setPersonName&lt;/span>(person.&lt;span style="color:#a6e22e">getName&lt;/span>());
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setAge&lt;/span>(String.&lt;span style="color:#a6e22e">valueOf&lt;/span>(person.&lt;span style="color:#a6e22e">getAge&lt;/span>()));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">if&lt;/span> (person.&lt;span style="color:#a6e22e">getSource&lt;/span>() &lt;span style="color:#f92672">!=&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span>) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setSource&lt;/span>(person.&lt;span style="color:#a6e22e">getSource&lt;/span>().&lt;span style="color:#a6e22e">toString&lt;/span>());
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setHeight&lt;/span>(String.&lt;span style="color:#a6e22e">valueOf&lt;/span>(person.&lt;span style="color:#a6e22e">getHeight&lt;/span>()));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> personDTO;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>测试:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Test&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">void&lt;/span> &lt;span style="color:#a6e22e">test&lt;/span>(){
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> Person person &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> Person();
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setDescribe&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;测试&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setAge&lt;/span>(18);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setName&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;张三&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setHeight&lt;/span>(170.&lt;span style="color:#a6e22e">5&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setSource&lt;/span>(&lt;span style="color:#66d9ef">new&lt;/span> BigDecimal(&lt;span style="color:#e6db74">&amp;#34;100&amp;#34;&lt;/span>));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO dto &lt;span style="color:#f92672">=&lt;/span> PersonMapper.&lt;span style="color:#a6e22e">INSTANCT&lt;/span>.&lt;span style="color:#a6e22e">conver&lt;/span>(person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> System.&lt;span style="color:#a6e22e">out&lt;/span>.&lt;span style="color:#a6e22e">println&lt;/span>(dto);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#75715e">// PersonDTO(describe=测试, id=null, personName=张三, age=18, source=100, height=170.5)&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="32指定默认值">3.2、指定默认值&lt;/h3>&lt;p>在 @Mapper 接口类里面的转换方法上添加 @Mapping 注解。&lt;br>
+target() 必须添加，source() 可以不添加，则直接使用 defaultValue。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, defaultValue &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;默认值&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>生成的impl：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">if&lt;/span> (person.&lt;span style="color:#a6e22e">getDescribe&lt;/span>() &lt;span style="color:#f92672">!=&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span>) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setDescribe&lt;/span>(person.&lt;span style="color:#a6e22e">getDescribe&lt;/span>());
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> } &lt;span style="color:#66d9ef">else&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setDescribe&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;默认值&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>测试：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Test&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">void&lt;/span> &lt;span style="color:#a6e22e">test&lt;/span>(){
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> Person person &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> Person();
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#75715e">//person.setDescribe(&amp;#34;测试&amp;#34;);&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setAge&lt;/span>(18);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setName&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;张三&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setHeight&lt;/span>(170.&lt;span style="color:#a6e22e">5&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> person.&lt;span style="color:#a6e22e">setSource&lt;/span>(&lt;span style="color:#66d9ef">new&lt;/span> BigDecimal(&lt;span style="color:#e6db74">&amp;#34;100&amp;#34;&lt;/span>));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO dto &lt;span style="color:#f92672">=&lt;/span> PersonMapper.&lt;span style="color:#a6e22e">INSTANCT&lt;/span>.&lt;span style="color:#a6e22e">conver&lt;/span>(person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> System.&lt;span style="color:#a6e22e">out&lt;/span>.&lt;span style="color:#a6e22e">println&lt;/span>(dto);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#75715e">// PersonDTO(describe=默认值, id=null, name=张三, age=18, source=100, height=170.5)&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="33使用表达式">3.3、使用表达式&lt;/h3>&lt;p>目前 java 是唯一受支持的语言，达式必须以 Java 表达式的形式给出：&lt;br>
+注意：这个属性不能与 source ()、defaultValue ()、defaultExpression ()、qualifiedBy ()、qualifiedByName () 或 constant () 一起使用。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;describe&amp;#34;&lt;/span>, defaultValue &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;默认值&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,expression &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;java(new java.util.Date())&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="34dateformat">3.4、dateFormat()&lt;/h3>&lt;p>如果属性从字符串映射到日期，则该格式字符串可由 SimpleDateFormat 处理，反之亦然。当映射枚举常量时，将忽略所有其他属性类型。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>....
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span> ,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>, dateFormat &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="35组合映射">3.5、组合映射&lt;/h3>&lt;h3 id="351多个源对象">3.5.1、多个源对象&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Data&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">BasicEntity&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Date createTime;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String createBy;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Date updateTime;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> String updateBy;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> &lt;span style="color:#66d9ef">int&lt;/span> _ROW;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(uses &lt;span style="color:#f92672">=&lt;/span>DateFormtUtil.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;personName&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;name&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;basicEntity.createTime&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">combinationConver&lt;/span>(Person personC, BasicEntity basicEntity);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="352-使用其他的值">3.5.2 使用其他的值&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;id&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;id&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">mapTo&lt;/span>(Person person, String id);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>虽然 Person 和 Person 有相同的 id 字段，但是映射器会使用 mapTo 方法里面的 id 参数。&lt;/p>
+&lt;h3 id="36嵌套映射">3.6、嵌套映射&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Data&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">Person&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Child personChild;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Data&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">PersonDTO&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> Child child;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// mapper&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(uses &lt;span style="color:#f92672">=&lt;/span>DateFormtUtil.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;child&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;personChild&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>如果 field name 一样则不需要指定 @Mapping 。&lt;/p>
+&lt;h3 id="37numberformat-">3.7、numberFormat ()&lt;/h3>&lt;p>如果带注释的方法从数字映射到字符串，则使用 DecimalFormat 将格式字符串作为可处理的格式。反之亦然。对于所有其他元素类型，将被忽略。&lt;br>
+从基本 2.1 基本映射可以看出，number 类型与字符串直接的转换是通过 valueOf ()，如果字符串格式不正确会抛出 java.lang.NumberFormatException 异常，例如：Integer.valueOf (“10.2”)。&lt;br>
+使用 numberFormat () 之后 DecimalFormat 格式转换，还是会抛出 NFE 异常。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// mapper&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>....
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;age&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;age&amp;#34;&lt;/span>, numberFormat &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;#0.00&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// imppl&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>personDTO.&lt;span style="color:#a6e22e">setAge&lt;/span>((&lt;span style="color:#66d9ef">new&lt;/span> DecimalFormat(&lt;span style="color:#e6db74">&amp;#34;#0.00&amp;#34;&lt;/span>)).&lt;span style="color:#a6e22e">format&lt;/span>((&lt;span style="color:#66d9ef">long&lt;/span>)person.&lt;span style="color:#a6e22e">getAge&lt;/span>()));
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="38逆映射">3.8、逆映射&lt;/h3>&lt;p>在双向映射的情况下，例如从实体到 DTO 以及从 DTO 到实体，前向方法和反向方法的映射规则通常是相似的，并且可以通过切换 source 和来简单地反转 target。&lt;br>
+使用注释 @InheritInverseConfiguration 表示方法应继承相应反向方法的反向配置。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>....
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;age&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;age&amp;#34;&lt;/span>, numberFormat &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;#0.00&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@InheritInverseConfiguration&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>Person &lt;span style="color:#a6e22e">conver&lt;/span>(PersonDTO dto);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>...
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="38逆映射-1">3.8、逆映射&lt;/h3>&lt;p>在双向映射的情况下，例如从实体到 DTO 以及从 DTO 到实体，前向方法和反向方法的映射规则通常是相似的，并且可以通过切换 source 和来简单地反转 target。&lt;br>
+使用注释 &lt;code>@InheritInverseConfiguration&lt;/code> 表示方法应继承相应反向方法的反向配置。&lt;/p>
+&lt;h3 id="39继承与共享配置">3.9、继承与共享配置&lt;/h3>&lt;h4 id="391继承配置">3.9.1、继承配置&lt;/h4>&lt;p>方法级配置注解，例如&lt;code>@Mapping，@BeanMapping，@IterableMapping&lt;/code>，等等，都可以继承从一个映射方法的类似使用注释方法&lt;code>@InheritConfiguration&lt;/code>：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">CarMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;numberOfSeats&amp;#34;&lt;/span>, source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;seatCount&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> Car &lt;span style="color:#a6e22e">carDtoToCar&lt;/span>(CarDto car);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@InheritConfiguration&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">void&lt;/span> &lt;span style="color:#a6e22e">carDtoIntoCar&lt;/span>(CarDto carDto, &lt;span style="color:#a6e22e">@MappingTarget&lt;/span> Car car);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>上面的示例声明了一种 &lt;code>carDtoToCar ()&lt;/code> 具有配置的映射方法，该配置定义了应如何映射 numberOfSeats 类型中的属性 Car。在现有 Instance 实例上执行映射的 update 方法 Car 需要相同的配置才能成功映射所有属性。通过声明 &lt;code>@InheritConfiguration&lt;/code> 该方法，MapStruct 可以搜索继承候选，以应用继承自该方法的注释。 &lt;br>
+如果所有类型的 A（源类型和结果类型）都可以分配给 B 的相应类型，则一个方法 A 可以从另一种方法 B 继承配置。&lt;br>
+如果可以使用多个方法作为继承的源，则必须在注释中指定方法名称：&lt;code>@InheritConfiguration (name = “carDtoToCar” )&lt;/code>。 &lt;br>
+一种方法，可以使用 ==@InheritConfiguration== 和覆盖或通过另外施加修改的配置 &lt;code>@Mapping，@BeanMapping&lt;/code> 等等。&lt;/p>
+&lt;h4 id="392共享配置">3.9.2、共享配置&lt;/h4>&lt;p>MapStruct 提供了通过指向带注释的中央接口来定义共享配置的可能性 @MapperConfig。为了使映射器使用共享配置，需要在 @Mapper#config 属性中定义配置接口。&lt;br>
+该 @MapperConfig 注释具有相同的属性 @Mapper 注释。任何未通过 via 指定的属性 @Mapper 都将从共享配置中继承。中指定 @Mapper 的属性优先于通过引用的配置类指定的属性。列表属性例如 uses 可以简单组合：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@MapperConfig&lt;/span>(unmappedTargetPolicy &lt;span style="color:#f92672">=&lt;/span> ReportingPolicy.&lt;span style="color:#a6e22e">ERROR&lt;/span> )
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">CentralConfig&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(config &lt;span style="color:#f92672">=&lt;/span> CentralConfig.&lt;span style="color:#a6e22e">class&lt;/span> } )
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// Effective configuration: &lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// @Mapper(uses = { CustomMapperViaMapper.class, CustomMapperViaMapperConfig.class },&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// unmappedTargetPolicy = ReportingPolicy.ERROR // ) &lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">SourceTargetMapper&lt;/span> { ... }
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>共享配置 config，配置一些检查策略，例如：&lt;/p>
+&lt;pre tabindex="0">&lt;code>unmappedSourcePolicy()、unmappedTargetPolicy() : 源或者目标没有标注映射的属性怎么报告。
+typeConversionPolicy() :应该报告如何进行有损(缩小)转换，例如:long到integer的转换。
+collectionMappingStrategy(): 集合类型映射策略。
+其他的，请阅读源码。
+&lt;/code>&lt;/pre>&lt;h2 id="四使用自定义方法">四、使用自定义方法&lt;/h2>&lt;h3 id="41自定义类型转换方法">4.1、自定义类型转换方法&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">DateMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> String &lt;span style="color:#a6e22e">asString&lt;/span>(Date date) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> date &lt;span style="color:#f92672">!=&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span> &lt;span style="color:#f92672">?&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> SimpleDateFormat( &lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span> )
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> .&lt;span style="color:#a6e22e">format&lt;/span>( date ) : &lt;span style="color:#66d9ef">null&lt;/span>;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> Date &lt;span style="color:#a6e22e">asDate&lt;/span>(String date) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">try&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> date &lt;span style="color:#f92672">!=&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span> &lt;span style="color:#f92672">?&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> SimpleDateFormat( &lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span> )
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> .&lt;span style="color:#a6e22e">parse&lt;/span>( date ) : &lt;span style="color:#66d9ef">null&lt;/span>;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">catch&lt;/span> ( ParseException e ) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">throw&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> RuntimeException( e );
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>mapper:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(uses&lt;span style="color:#f92672">=&lt;/span>DateMapper.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span>{
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>impl:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">PersonMapperImpl&lt;/span> &lt;span style="color:#66d9ef">implements&lt;/span> PersonMapper {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">private&lt;/span> &lt;span style="color:#66d9ef">final&lt;/span> DateMapper dateMapper &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> DateMapper();
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#a6e22e">PersonMapperImpl&lt;/span>() {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person) {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ....
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> personDTO.&lt;span style="color:#a6e22e">setCreateTime&lt;/span>(&lt;span style="color:#66d9ef">this&lt;/span>.&lt;span style="color:#a6e22e">dateMapper&lt;/span>.&lt;span style="color:#a6e22e">asDate&lt;/span>(person.&lt;span style="color:#a6e22e">getCreateTime&lt;/span>()));
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ...
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> personDTO;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>在进行类型转换的时候直接调用改转换方法，@Mapper#uses 可以使用多个类。&lt;/p>
+&lt;h3 id="42使用-qualifier">4.2、使用 @Qualifier&lt;/h3>&lt;p>&lt;code>@Qualifier&lt;/code> 标记的自定义注解标记的方法，必须有输入，否则编译时会抛出异常。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">DateFormtUtil&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@DateFormat&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">static&lt;/span> String &lt;span style="color:#a6e22e">dateToString&lt;/span>(Date date){
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> date &lt;span style="color:#f92672">==&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span> &lt;span style="color:#f92672">?&lt;/span> &lt;span style="color:#e6db74">&amp;#34;&amp;#34;&lt;/span>: &lt;span style="color:#66d9ef">new&lt;/span> SimpleDateFormat(&lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span>).&lt;span style="color:#a6e22e">format&lt;/span>(date);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Qualifier&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Target&lt;/span>(ElementType.&lt;span style="color:#a6e22e">METHOD&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Retention&lt;/span>(RetentionPolicy.&lt;span style="color:#a6e22e">CLASS&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#a6e22e">@interface&lt;/span> DateFormat{}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>mapper:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(uses &lt;span style="color:#f92672">=&lt;/span>DateFormtUtil.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,qualifiedBy &lt;span style="color:#f92672">=&lt;/span> DateFormat.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="43使用namd">4.3、使用@namd&lt;/h3>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">DateFormtUtil&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Named&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;dateToString&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">static&lt;/span> String &lt;span style="color:#a6e22e">dateToString&lt;/span>(Date date){
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> date &lt;span style="color:#f92672">==&lt;/span> &lt;span style="color:#66d9ef">null&lt;/span> &lt;span style="color:#f92672">?&lt;/span> &lt;span style="color:#e6db74">&amp;#34;&amp;#34;&lt;/span>: &lt;span style="color:#66d9ef">new&lt;/span> SimpleDateFormat(&lt;span style="color:#e6db74">&amp;#34;yyyy-MM-dd&amp;#34;&lt;/span>).&lt;span style="color:#a6e22e">format&lt;/span>(date);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>mapper:&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(uses &lt;span style="color:#f92672">=&lt;/span>DateFormtUtil.&lt;span style="color:#a6e22e">class&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">PersonMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonMapper INSTANCT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(PersonMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Mapping&lt;/span>(target &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,source &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;createTime&amp;#34;&lt;/span>,qualifiedByName &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;dateToString&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> PersonDTO &lt;span style="color:#a6e22e">conver&lt;/span>(Person person);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>效果跟&lt;code>@Qualifier&lt;/code>是一样的。&lt;/p>
+&lt;h2 id="五集合映射">五、集合映射&lt;/h2>&lt;p>MapStruct 有 CollectionMappingStrategy，与可能的值：ACCESSOR_ONLY，SETTER_PREFERRED，ADDER_PREFERRED 和 TARGET_IMMUTABLE。&lt;br>
+在下表中，破折号 - 表示属性名称。接下来，尾部 s 表示复数形式。该表解释了这些选项以及它们是如何施加到存在 / 不存在的 set-s，add-s 和 / 或 get-s 在目标对象上的方法：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th style="text-align:left">选项&lt;/th>
+&lt;th style="text-align:left">仅目标set-s可用&lt;/th>
+&lt;th style="text-align:left">仅目标add-可用&lt;/th>
+&lt;th style="text-align:left">既可以set-s/add-&lt;/th>
+&lt;th style="text-align:left">没有set-s/add-&lt;/th>
+&lt;th style="text-align:left">现有目标（@TargetType）&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td style="text-align:left">ACCESSOR_ONLY&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align:left">SETTER_PREFERRED&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">add-&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align:left">ADDER_PREFERRED&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">add-&lt;/td>
+&lt;td style="text-align:left">add-&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;td style="text-align:left">get-s&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td style="text-align:left">TARGET_IMMUTABLE&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">exception&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;td style="text-align:left">exception&lt;/td>
+&lt;td style="text-align:left">set-s&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;h2 id="六集成到-spring">六、集成到 spring&lt;/h2>&lt;p>在 &lt;code>@Mapper#componentModel&lt;/code> 中指定依赖注入框架。&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-java" data-lang="java">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@Mapper&lt;/span>(componentModel &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#e6db74">&amp;#34;spring&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">public&lt;/span> &lt;span style="color:#66d9ef">interface&lt;/span> &lt;span style="color:#a6e22e">ModelMapper&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ModelMapper INSTANT &lt;span style="color:#f92672">=&lt;/span> Mappers.&lt;span style="color:#a6e22e">getMapper&lt;/span>(ModelMapper.&lt;span style="color:#a6e22e">class&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ModelVO &lt;span style="color:#a6e22e">conver&lt;/span>(Model model);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#75715e">// 直接在类中使用 Autowired 注入就行了&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#a6e22e">@RestController&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#66d9ef">class&lt;/span> &lt;span style="color:#a6e22e">MapperSpringController&lt;/span> {
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@Autowired&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ModelMapper modelMapper;
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#a6e22e">@GetMapping&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;/get&amp;#34;&lt;/span>)
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> ModelVO &lt;span style="color:#a6e22e">getModle&lt;/span>(){
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> Model model &lt;span style="color:#f92672">=&lt;/span> &lt;span style="color:#66d9ef">new&lt;/span> Model();
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> model.&lt;span style="color:#a6e22e">setId&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;123456&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> model.&lt;span style="color:#a6e22e">setName&lt;/span>(&lt;span style="color:#e6db74">&amp;#34;张三&amp;#34;&lt;/span>);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> model.&lt;span style="color:#a6e22e">setCreate&lt;/span>(&lt;span style="color:#66d9ef">new&lt;/span> Date());
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#66d9ef">return&lt;/span> modelMapper.&lt;span style="color:#a6e22e">conver&lt;/span>(model);
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> }
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>}
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h2 id="七高级运用">七、高级运用&lt;/h2>&lt;h3 id="71spi的运用">7.1、spi的运用&lt;/h3>&lt;p>&lt;a href="https://mapstruct.org/documentation/stable/reference/html/#using-spi">官方文档 关于spi的运用描述&lt;/a>&lt;/p>
+&lt;h3 id="72freemarker生成代码">7.2、freemarker生成代码&lt;/h3>&lt;p>&lt;a href="https://github.com/mapstruct/mapstruct-examples/tree/main/mapstruct-mapper-repo">github链接&lt;/a>&lt;/p></description></item><item><title>Liquibase</title><link>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</link><pubDate>Mon, 26 Jun 2023 16:09:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/liquibase/</guid><description>&lt;h2 id="一介绍">一、介绍&lt;/h2>&lt;p>Liquibase 是一个用于跟踪，管理和应用数据库变化的开源的数据库重构工具。它将所有数据库的变化(包括结构和数据) 都保存在XML文件中，便于版本控制。&lt;br>
 会在目标数据库生成一张表 &lt;code>DATABASECHANGELOG&lt;/code> 来管理版本。&lt;br>
 管理的数据最小单元为 &lt;code>changeSet&lt;/code> ，通过日志文件的形式记录数据库的变更，然后执行日志文件中的修改，将数据库更新或回滚到一致的状态。所以变更日志文件一般不可更改，liquibase也自带校验其是否被变更的操作。&lt;/p>
 &lt;h2 id="二基本规范">二、基本规范&lt;/h2>&lt;ul>
