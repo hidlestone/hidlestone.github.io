@@ -3954,8 +3954,7 @@ kafkaProducer.abortTransaction ();
 &lt;/li>
 &lt;/ul>
 &lt;/li>
-&lt;/ul></description></item><item><title>Kafka | 概述 &amp; 安装部署</title><link>https://hidlestone.github.io/blog/bigdata/kafka/01-kafka-%E6%A6%82%E8%BF%B0%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2/</link><pubDate>Fri, 06 May 2022 19:01:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/bigdata/kafka/01-kafka-%E6%A6%82%E8%BF%B0%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2/</guid><description>&lt;p>Kafka 是一个开源的分布式事件流平台 &lt;code>Event Streaming Platform&lt;/code>。&lt;/p>
-&lt;h2 id="一概述">一、概述&lt;/h2>&lt;h3 id="11定义">1.1、定义&lt;/h3>&lt;p>Kafka 传统定义：Kafka 是一个分布式的基于&lt;code>发布/订阅&lt;/code>模式的消息队列 Message Queue，主要应用于大数据实时处理领域。&lt;br>
+&lt;/ul></description></item><item><title>Kafka | 概述 &amp; 安装部署</title><link>https://hidlestone.github.io/blog/bigdata/kafka/01-kafka-%E6%A6%82%E8%BF%B0%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2/</link><pubDate>Fri, 06 May 2022 19:01:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/bigdata/kafka/01-kafka-%E6%A6%82%E8%BF%B0%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2/</guid><description>&lt;h2 id="一概述">一、概述&lt;/h2>&lt;h3 id="11定义">1.1、定义&lt;/h3>&lt;p>Kafka 传统定义：Kafka 是一个分布式的基于&lt;code>发布/订阅&lt;/code>模式的消息队列 Message Queue，主要应用于大数据实时处理领域。&lt;br>
 Kafka 最新定义：Kafka 是一个开源的分布式事件流平台 &lt;code>Event Streaming Platform&lt;/code>，被数千家公司用于高性能数据管道、流分析、数据集成和关键任务应用。&lt;br>
 &lt;figure>
 &lt;img src="https://hidlestone.github.io/images/bigData/kafka/Kafka%20%e6%a6%82%e8%bf%b0&amp;amp;%e5%ae%89%e8%a3%85%e9%83%a8%e7%bd%b2/3656352973.png" alt="" loading="lazy" />
