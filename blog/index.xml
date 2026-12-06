@@ -255,11 +255,8 @@ Ladder 主题的仓库地址是：&lt;a href="https://github.com/hidlestone/hugo
 &lt;/p>
 &lt;h3 id="84部署-github-pages">8.4、部署 GitHub Pages&lt;/h3>&lt;p>在你项目的根目录下输入以下命令：&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>git remote add origin https://github.com/username/xxx.git &lt;span style="color:#75715e"># 存放 hugo website 的仓库&lt;/span>
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git add .
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git commit -m &lt;span style="color:#e6db74">&amp;#34;feat: init blog site&amp;#34;&lt;/span>
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git push origin main
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>确保我们推送成功后，我们会在 Actions 中自动的将代码 build 成 GitHub Pages 需要的文件，可以检查 workflow 是否成功运行。&lt;/p>
 &lt;p>如果 Actions 运行成功的话，我们会有一个新的分支叫做 &lt;code>gh-pages&lt;/code>。这时候我们去仓库的设置中心 Settings，选择 Pages ，之后将 Build and deployment -&amp;gt; Source 选择 Deploy from a branch。后面的 Branch 选择 gh-pages 即可配置成功。
