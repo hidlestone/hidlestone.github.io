@@ -6,6 +6,7 @@
 &lt;p>其中 &lt;a href="https://hexo.io/">Hexo&lt;/a> 的生态是最丰富和完善的，在 GitHub 中能找到最多的主题适配、最完善的第三方支持。但是考虑到我后续会自己开发定制化的主题和功能，去翻阅了下 &lt;a href="https://hexo.io/">Hexo&lt;/a> 的官方文档，结果 &lt;a href="https://hexo.io/">Hexo&lt;/a> 的文档不能说是事无巨细吧，只能说是等于没有。&lt;a href="https://nextjs.org/">Next.js&lt;/a> 是非常符合未来的一门技术，也是我比较心动的方案，但是后续发现 &lt;a href="https://nextjs.org/">Next.js&lt;/a> 在开发博客的生态上目前还不够完善。&lt;/p>
 &lt;p>所以在对比了几项技术的优缺点后，我最终采用了Hugo。&lt;a href="https://gohugo.io/">Hugo&lt;/a> 是基于 &lt;code>golang&lt;/code> 编写的快速、现代的静态网站生成器。在 benchmark 测试中可以一秒渲染 5000 篇文章，也具备完善的生态。&lt;/p>
 &lt;h3 id="12安装">1.2、安装&lt;/h3>&lt;p>安装 &lt;code>Hugo&lt;/code> 可以按照官方的文档一步一步安装 &lt;a href="https://gohugo.io/getting-started/installing">hugo install&lt;/a>。也可以按照下面命令快速安装。&lt;/p>
+&lt;p>
 &lt;div class="tabs tabs-left">
 &lt;style>
 .tabs input#tab-0-0:checked ~ .tab-content-0-0 {
@@ -30,19 +31,19 @@ display: block;
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>
 &lt;/div>
 &lt;/div>
-&lt;p>可以通过 &lt;code>hugo version&lt;/code> 来确保安装成功。&lt;/p>
-&lt;h2 id="二ladder">二、Ladder&lt;/h2>&lt;p>本博客的主题名为 &lt;code>ladder&lt;/code>，中文即阶梯的含义，读书为输入，写作为输出，都是获取知识的阶梯。&lt;/p>
-&lt;p>Ladder 主题的仓库地址是：&lt;a href="https://github.com/hidlestone/hugo-theme-ladder">https://github.com/hidlestone/hugo-theme-ladder&lt;/a>&lt;/p>
-&lt;p>示例的网站可以查看： &lt;a href="https://github.com/hidlestone/hugo-theme-ladder/tree/master/exampleSite">https://github.com/hidlestone/hugo-theme-ladder/tree/master/exampleSite&lt;/a>&lt;/p>
-&lt;p>如果你打算熟悉 &lt;code>hugo&lt;/code> 命令或者后续持续开发的话 ，可以从 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#配置初始化">#配置初始化&lt;/a>一步一步来。&lt;/p>
+可以通过 &lt;code>hugo version&lt;/code> 来确保安装成功。&lt;/p>
+&lt;h2 id="二ladder">二、Ladder&lt;/h2>&lt;p>本博客的主题名为 &lt;code>ladder&lt;/code>，中文即阶梯的含义，读书为输入，写作为输出，都是获取知识的阶梯。&lt;br>
+Ladder 主题的仓库地址是：&lt;a href="https://github.com/hidlestone/hugo-theme-ladder">hugo-theme-ladder&lt;/a>&lt;br>
+示例的网站可以查看： &lt;a href="https://github.com/hidlestone/hugo-theme-ladder/tree/master/exampleSite">exampleSite&lt;/a>&lt;br>
+如果你打算熟悉 &lt;code>hugo&lt;/code> 命令或者后续持续开发的话 ，可以从 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#配置初始化">#配置初始化&lt;/a>一步一步来。&lt;/p>
 &lt;h3 id="21配置初始化">2.1、配置初始化&lt;/h3>&lt;p>Hugo 提供了一个 &lt;code>new&lt;/code> 命令来创建一个新的网站:&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>hugo new site my_website
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>cd my_website
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>初始化你的项目目录为 git 仓库, 并且把主题仓库作为你的网站目录的子模块。&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>git init
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git submodule add https://github.com/hidlestone/hugo-theme-ladder.git themes/ladder
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>因为个人偏爱 &lt;code>yml&lt;/code> 的阅读习惯，所以本文使用 &lt;code>yml&lt;/code> 而非默认的 &lt;code>toml&lt;/code> 文件类型来配置，大家可以根据偏好到 &lt;a href="https://transform.tools/yaml-to-toml">transform.tool&lt;/a> 进行转换。&lt;/p>
-&lt;p>下面是本主题完整的 &lt;code>config.yml&lt;/code> 文件，大家可以删除根目录下默认的 &lt;code>config.toml&lt;/code> 文件，新建一个 &lt;code>config.yml&lt;/code> 文件代替。&lt;/p>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>因为个人偏爱 yml 的阅读习惯，所以本文使用 yml 而非默认的 toml 文件类型来配置，大家可以根据偏好到 &lt;a href="https://transform.tools/yaml-to-toml">transform.tool&lt;/a> 进行转换。&lt;/p>
+&lt;p>下面是本主题完整的 config.yml 文件，大家可以删除根目录下默认的 config.toml 文件，新建一个 config.yml 文件代替。&lt;br>
 &lt;p>
 &lt;details class="toggle">
 &lt;summary markdown="span">点击查看完整的 &lt;code>config.yml&lt;/code> 文件&lt;/summary>
@@ -153,9 +154,10 @@ display: block;
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>
 &lt;/details>
 &lt;/p>
-&lt;h3 id="23启动博客">2.3、启动博客&lt;/h3>&lt;p>首先我们找到根目录下 &lt;code>archetypes&lt;/code> 文件夹中的 &lt;code>default.md&lt;/code> 文件，用下面的文件替代其中内容。&lt;/p>
-&lt;div class="highlight">e>&lt;/div>&lt;p>复制 &lt;code>themes/ladder/exampleSite/content&lt;/code> 里面的内容到自己的根目录的 &lt;code>content&lt;/code> 下面。&lt;/p>
-&lt;p>输入命令创建一篇名为 &lt;code>my-first-blog&lt;/code> 新的博客。&lt;/p>
+&lt;/p>
+&lt;h3 id="23启动博客">2.3、启动博客&lt;/h3>&lt;p>首先我们找到根目录下 archetypes 文件夹中的 &lt;code>default.md&lt;/code> 文件，用下面的文件替代其中内容。&lt;br>
+复制 &lt;code>themes/ladder/exampleSite/content&lt;/code> 里面的内容到自己的根目录的 &lt;code>content&lt;/code> 下面。&lt;br>
+输入命令创建一篇名为 &lt;code>my-first-blog&lt;/code> 新的博客。&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>hugo new blog/my-first-blog.md
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>创建后可以使用 &lt;code>hugo server -D&lt;/code> 来启动博客，并且在浏览器打开 &lt;code>http://localhost:1313/&lt;/code>，即可看到你的博客网站。&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>hugo server -D
@@ -181,29 +183,22 @@ display: block;
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">info&lt;/span>: &lt;span style="color:#ae81ff">帮助开发者构建一个免费并且漂亮的博客网站，记录自己的思考并且提高自己的影响力&lt;/span>
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>你可以一边修改一边通过浏览器打开 &lt;code>http://localhost:1313/&lt;/code> 实时观看效果。&lt;/p>
 &lt;h3 id="33导航栏">3.3、导航栏&lt;/h3>&lt;p>目前本博客支持 4 种默认的页面，即博客列表，标签，归档和留言板，&lt;/p>
-&lt;p>可以通过修改 &lt;code>menu.main&lt;/code> 来调整 &lt;code>名称&lt;/code> ，如果要添加新的页面或者修改 &lt;code>URL&lt;/code> 的话，记得在根目录的 &lt;code>content&lt;/code> 下面添加对应的 &lt;code>markdown&lt;/code> 文件。&lt;/p>
+&lt;p>可以通过修改 &lt;code>menu.main&lt;/code> 来调整名称 ，如果要添加新的页面或者修改 URL 的话，记得在根目录的 content 下面添加对应的 markdown 文件。&lt;/p>
 &lt;h3 id="34黑暗模式">3.4、黑暗模式&lt;/h3>&lt;p>本主题目前提供两种黑暗模式，一种是默认的 &lt;code>data-dark-mode&lt;/code> 模式，还有一种是 &lt;code>icy-dark-mode&lt;/code> 模式，可以通过修改 &lt;code>params.darkModeTheme&lt;/code> 的参数进行替换。大家可以自行探索，也欢迎贡献新的模式。&lt;/p>
-&lt;h3 id="35社交图标">3.5、社交图标&lt;/h3>&lt;p>可以通过修改配置文件添加新的图标， &lt;code>params.social&lt;/code> 字段标明 &lt;code>名称&lt;/code>，&lt;code>图标&lt;/code>，&lt;code>自定义地址&lt;/code>，图标可以在这个网站找到 &lt;a href="https://feathericons.com/">feathericons.com&lt;/a>。&lt;/p>
-&lt;h2 id="四内容管理">四、内容管理&lt;/h2>&lt;h3 id="41文章管理">4.1、文章管理&lt;/h3>&lt;p>每一次写文章建议填写的配置（也可以不填），文章开头有这个几个字段，分别代表着&lt;/p>
-&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-markdown" data-lang="markdown">&lt;span style="display:flex;">&lt;span>title:
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>date: {{ .Date }}
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>tags: []
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>series: []
-&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>featured: true
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;ul>
-&lt;li>&lt;code>title&lt;/code> 文章题目&lt;/li>
-&lt;li>&lt;code>date&lt;/code> 发布日期&lt;/li>
-&lt;li>&lt;code>tags&lt;/code> 标签分类&lt;/li>
-&lt;li>&lt;code>series&lt;/code> 系列文章，会在下方推荐阅读中推荐同系列文章&lt;/li>
-&lt;li>&lt;code>featured&lt;/code> 是否在主页面中展示，&lt;code>true&lt;/code> or &lt;code>false&lt;/code>&lt;/li>
-&lt;/ul>
-&lt;h3 id="42富文本功能">4.2、富文本功能&lt;/h3>&lt;p>目前博客默认集成 &lt;code>Toggle&lt;/code>和 &lt;code>Tab group&lt;/code> 两种富文本， &lt;code>Toggle&lt;/code> 的效果例如 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#配置初始化">#配置初始化&lt;/a> 中可以隐藏代码或者文本， &lt;code>Tab group&lt;/code> 的效果例如在 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#安装">#安装Hugo&lt;/a> 中可以切换标签来写教程或文本。&lt;/p>
-&lt;p>除此之外，还有集成 &lt;code>youtube&lt;/code> &lt;code>twitter &lt;/code> 和 &lt;code>站点页面跳转&lt;/code> 等富文本功能。&lt;/p>
+&lt;h3 id="35社交图标">3.5、社交图标&lt;/h3>&lt;p>可以通过修改配置文件添加新的图标， &lt;code>params.social&lt;/code> 字段标明：名称，图标，自定义地址，图标可以在这个网站找到 &lt;a href="https://feathericons.com/">feathericons.com&lt;/a>。&lt;/p>
+&lt;h2 id="四内容管理">四、内容管理&lt;/h2>&lt;h3 id="41文章管理">4.1、文章管理&lt;/h3>&lt;p>每一次写文章建议填写的配置（也可以不填），文章开头有这个几个字段，分别代表着：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-markdown" data-lang="markdown">&lt;span style="display:flex;">&lt;span>title: #文章标题
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>date: {{ .Date }} #发布日期
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>tags: [] #标签分类
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>series: [] #系列文章，会在下方推荐阅读中推荐同系列文章
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>featured: true #是否在主页面中展示，true / false
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;h3 id="42富文本功能">4.2、富文本功能&lt;/h3>&lt;p>目前博客默认集成 &lt;code>Toggle&lt;/code>和 &lt;code>Tabgroup&lt;/code> 两种富文本， &lt;code>Toggle&lt;/code> 的效果例如 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#配置初始化">#配置初始化&lt;/a> 中可以隐藏代码或者文本， &lt;code>Tabgroup&lt;/code> 的效果例如在 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95-30-%E5%88%86%E9%92%9F%E6%90%AD%E5%BB%BA%E4%B8%80%E5%A5%97%E5%AE%8C%E6%95%B4%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/#12安装">#1.2、安装&lt;/a> 中可以切换标签来写教程或文本。&lt;/p>
+&lt;p>除此之外，还有集成 youtube、twitter 和站点页面跳转等富文本功能。&lt;/p>
 &lt;h2 id="五留言板和评论功能集成">五、留言板和评论功能集成&lt;/h2>&lt;p>本主题留言板和评论功能支持两种集成，一种是基于 &lt;a href="https://docs.github.com/en/issues">GitHub Issues&lt;/a> 的 &lt;a href="https://utteranc.es/">utteranc&lt;/a>，还有一种是基于&lt;a href="https://docs.github.com/en/discussions">GitHub Discussions&lt;/a> 的 &lt;a href="https://giscus.app/">giscus&lt;/a>。&lt;/p>
-&lt;p>这里推荐大家使用基于&lt;a href="https://docs.github.com/en/discussions">GitHub Discussions&lt;/a> 的 &lt;a href="https://giscus.app/">giscus&lt;/a>，毕竟 &lt;code>Issues&lt;/code> 是比较严肃的功能， &lt;a href="https://giscus.app/">giscus&lt;/a> 的页面也比较美观，还可以在同一话题下持续回复。&lt;/p>
-&lt;p>集成这两者的步骤都十分简单，只需要跟随 &lt;a href="https://utteranc.es/">utteranc&lt;/a> 和 &lt;a href="https://giscus.app/">giscus&lt;/a> 官方教程走到最后，生成对应的配置值，填入 &lt;code>params.comments&lt;/code> 里面对应的 &lt;code>giscus&lt;/code> &lt;code>utteranc&lt;/code> 即可，需要将另外的一个的 &lt;code>enable&lt;/code> 设置成 &lt;code>false&lt;/code>。&lt;/p>
+&lt;p>这里推荐大家使用基于&lt;a href="https://docs.github.com/en/discussions">GitHub Discussions&lt;/a> 的 &lt;a href="https://giscus.app/">giscus&lt;/a>，毕竟 Issues 是比较严肃的功能， &lt;a href="https://giscus.app/">giscus&lt;/a> 的页面也比较美观，还可以在同一话题下持续回复。&lt;/p>
+&lt;p>集成这两者的步骤都十分简单，只需要跟随 &lt;a href="https://utteranc.es/">utteranc&lt;/a> 和 &lt;a href="https://giscus.app/">giscus&lt;/a> 官方教程走到最后，生成对应的配置值，填入 &lt;code>params.comments&lt;/code> 里面对应的 &lt;code>giscus&lt;/code>/&lt;code>utteranc&lt;/code> 即可，需要将另外的一个的 enable 设置成 false。&lt;/p>
 &lt;h2 id="六网站数据统计功能">六、网站数据统计功能&lt;/h2>&lt;p>主题可以集成 &lt;a href="https://analytics.google.com/analytics/web/">Google analytics&lt;/a> 和 &lt;a href="https://umami.is/">umami&lt;/a> 两种网站数据统计能力。&lt;/p>
-&lt;p>&lt;a href="https://analytics.google.com/analytics/web/">Google analytics&lt;/a> 可以通过官方文档得到对应 &lt;code>G-xxx&lt;/code> 开头的 &lt;code>MEASUREMENT ID&lt;/code> ，填入配置文件中的 &lt;code>googleAnalytics&lt;/code> 即可。&lt;/p>
+&lt;p>&lt;a href="https://analytics.google.com/analytics/web/">Google analytics&lt;/a> 可以通过官方文档得到对应 &lt;code>G-xxx&lt;/code> 开头的 &lt;code>MEASUREMENT ID&lt;/code>，填入配置文件中的 &lt;code>googleAnalytics&lt;/code> 即可。&lt;/p>
 &lt;p>&lt;a href="https://analytics.google.com/analytics/web/">Google analytics&lt;/a> 的集成简单和免费，不过缺点是无法做到隐私保护（对应数据会提供给 Google），页面也是比较笨重和缓慢。&lt;/p>
 &lt;p>所以大家如果有需求可以自己搭建 &lt;a href="https://umami.is/">umami&lt;/a> 来做数据统计，相关过程和步骤我放到另外的一篇博客 &lt;a href="https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95%E5%85%8D%E8%B4%B9%E6%90%AD%E5%BB%BA%E7%9A%84-umami/">如何免费搭建的 umami&lt;/a>。&lt;/p>
 &lt;h2 id="七seo">七、SEO&lt;/h2>&lt;p>&lt;code>SEO&lt;/code> 目前主题已经做了对应的优化，包括完善的 &lt;code>meta&lt;/code> 标签信息等。 除此之外，默认支持 &lt;a href="https://search.google.com/search-console">Google Search Console&lt;/a>，可以根据官方相关文档生成对应的 &lt;code>google-site-verification&lt;/code> ，填入对应的 &lt;code>params.analytics.google.SiteVerificationTag&lt;/code>。&lt;/p>
@@ -211,13 +206,13 @@ display: block;
 &lt;p>本文选择大家比较通用的 &lt;a href="https://pages.github.com/">GitHub Pages&lt;/a> 来作为教程。&lt;/p>
 &lt;h3 id="81创建-github-账号">8.1、创建 GitHub 账号&lt;/h3>&lt;p>在搭建自己的博客前，我们需要先注册一个 &lt;a href="https://github.com/">GitHub&lt;/a> 账号，这个账号的账户名非常重要，它是后面我们博客的域名地址。&lt;/p>
 &lt;p>例如我们创建的账号名称是 hidlestone，那么我们最终的博客地址就是 &lt;a href="https://hidlestone.github.io">https://hidlestone.github.io&lt;/a>。&lt;/p>
-&lt;h3 id="82创建-github-pages-仓库">8.2、创建 GitHub Pages 仓库&lt;/h3>&lt;p>完整的教程可以查看 &lt;a href="https://pages.github.com/">官方教程&lt;/a>，简单来讲就是 &lt;a href="https://github.com/new">创建一个新的 repository&lt;/a>，名字为 &lt;code>username.github.io&lt;/code>。&lt;/p>
-&lt;p>&lt;figure>
+&lt;h3 id="82创建-github-pages-仓库">8.2、创建 GitHub Pages 仓库&lt;/h3>&lt;p>完整的教程可以查看 &lt;a href="https://pages.github.com/">官方教程&lt;/a>，简单来讲就是 &lt;a href="https://github.com/new">创建一个新的 repository&lt;/a>，名字为 &lt;code>username.github.io&lt;/code>。&lt;br>
+&lt;figure>
 &lt;img src="https://hidlestone.github.io/images/artifact/%e5%a6%82%e4%bd%95%2030%20%e5%88%86%e9%92%9f%e6%90%ad%e5%bb%ba%e4%b8%80%e5%a5%97%e5%ae%8c%e6%95%b4%e7%8b%ac%e7%ab%8b%e5%8d%9a%e5%ae%a2/01.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
-&lt;h3 id="83actions">8.3、Actions&lt;/h3>&lt;p>&lt;code>Actions&lt;/code> 方式用两种，一种是直接推送到 &lt;a href="https://pages.github.com/">GitHub Pages&lt;/a> ，还有一种是在另外的代码仓库上构建生成静态页面代码的方式。&lt;/p>
-&lt;p>需要创建新的文件夹 &lt;code>.github/workflows&lt;/code> ，添加新的文件 &lt;code>deploy&lt;/code> 文件。&lt;/p>
+&lt;h3 id="83actions">8.3、Actions&lt;/h3>&lt;p>&lt;code>Actions&lt;/code> 方式用两种，一种是直接推送到 &lt;a href="https://pages.github.com/">GitHub Pages&lt;/a> ，还有一种是在另外的代码仓库上构建生成静态页面代码的方式。&lt;br>
+需要创建新的文件夹 &lt;code>.github/workflows&lt;/code> ，添加新的文件 &lt;code>deploy&lt;/code> 文件。&lt;br>
 &lt;p>
 &lt;details class="toggle">
 &lt;summary markdown="span">点击此处查看代码&lt;/summary>
@@ -257,6 +252,7 @@ display: block;
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>
 &lt;/details>
 &lt;/p>
+&lt;/p>
 &lt;h3 id="84部署-github-pages">8.4、部署 GitHub Pages&lt;/h3>&lt;p>在你项目的根目录下输入以下命令：&lt;/p>
 &lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-shell" data-lang="shell">&lt;span style="display:flex;">&lt;span>git remote add origin https://github.com/username/xxx.git &lt;span style="color:#75715e"># 存放 hugo website 的仓库&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
@@ -265,11 +261,10 @@ display: block;
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git commit -m &lt;span style="color:#e6db74">&amp;#34;feat: init blog site&amp;#34;&lt;/span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>git push origin main
-&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>确保我们推送成功后，我们会在 &lt;code>Actions&lt;/code> 中自动的将代码 build 成 GitHub Pages 需要的文件，可以检查 &lt;code>workflow&lt;/code> 是否成功运行。&lt;/p>
-&lt;p>如果 &lt;code>Actions&lt;/code> 运行成功的话，我们会有一个新的分支叫做 &lt;code>gh-pages&lt;/code>。这时候我们去仓库的设置中心 &lt;code>Settings&lt;/code> ，选择 &lt;code>Pages&lt;/code> ，之后将 &lt;code>Build and deployment&lt;/code> -&amp;gt; &lt;code>Source&lt;/code> 选择 &lt;code>Deploy from a branch&lt;/code>。后面的 &lt;code>Branch&lt;/code> 选择 &lt;code>gh-pages&lt;/code> 即可配置成功。&lt;/p>
-&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/artifact/%e5%a6%82%e4%bd%95%2030%20%e5%88%86%e9%92%9f%e6%90%ad%e5%bb%ba%e4%b8%80%e5%a5%97%e5%ae%8c%e6%95%b4%e7%8b%ac%e7%ab%8b%e5%8d%9a%e5%ae%a2/02.png" alt="nsrExo" loading="lazy" />
-&lt;figcaption>nsrExo&lt;/figcaption>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>确保我们推送成功后，我们会在 Actions 中自动的将代码 build 成 GitHub Pages 需要的文件，可以检查 workflow 是否成功运行。&lt;/p>
+&lt;p>如果 Actions 运行成功的话，我们会有一个新的分支叫做 &lt;code>gh-pages&lt;/code>。这时候我们去仓库的设置中心 Settings，选择 Pages ，之后将 Build and deployment -&amp;gt; Source 选择 Deploy from a branch。后面的 Branch 选择 gh-pages 即可配置成功。
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/artifact/%e5%a6%82%e4%bd%95%2030%20%e5%88%86%e9%92%9f%e6%90%ad%e5%bb%ba%e4%b8%80%e5%a5%97%e5%ae%8c%e6%95%b4%e7%8b%ac%e7%ab%8b%e5%8d%9a%e5%ae%a2/02.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;p>这个时候，选择上方的 &lt;code>Visit site&lt;/code> 或者手动输入 &lt;code>https://username.github.io&lt;/code> 即可访问成功！ 🎉🎉🎉&lt;/p></description></item><item><title>如何免费搭建的 umami</title><link>https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95%E5%85%8D%E8%B4%B9%E6%90%AD%E5%BB%BA%E7%9A%84-umami/</link><pubDate>Wed, 01 Apr 2026 19:00:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/artifact/%E5%A6%82%E4%BD%95%E5%85%8D%E8%B4%B9%E6%90%AD%E5%BB%BA%E7%9A%84-umami/</guid><description>&lt;p>本篇文章介绍如何零成本给博客或者网站集成 &lt;a href="https://umami.is/">umami&lt;/a> 统计功能。数据库用的是 &lt;a href="https://app.supabase.com/">supabase&lt;/a> 提供的有限额的 &lt;a href="https://supabase.com/docs/guides/database">postgres&lt;/a>，不过免费提供的 500M 对于 &lt;a href="https://umami.is/">umami&lt;/a> 来讲已经足够了。&lt;/p>
