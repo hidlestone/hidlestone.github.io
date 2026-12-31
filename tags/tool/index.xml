@@ -60,4 +60,90 @@ git push origin main
 &lt;figure>
 &lt;img src="https://hidlestone.github.io/images/tool/Fork%20%e5%bc%80%e6%ba%90%e9%a1%b9%e7%9b%ae/2805186859.jpg" alt="" loading="lazy" />
 &lt;/figure>
-&lt;/p></description></item></channel></rss>
+&lt;/p></description></item><item><title>虚拟机 minibase</title><link>https://hidlestone.github.io/blog/tool/%E8%99%9A%E6%8B%9F%E6%9C%BA-minibase/</link><pubDate>Fri, 25 Feb 2022 16:30:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/tool/%E8%99%9A%E6%8B%9F%E6%9C%BA-minibase/</guid><description>&lt;h2 id="一模板虚拟机环境准备">一、模板虚拟机环境准备&lt;/h2>&lt;p>1、安装模板虚拟机，IP 地址 &lt;code>192.168.10.200&lt;/code>、主机名称 &lt;code>minibase&lt;/code>、内存 4G、硬盘 50G。&lt;/p>
+&lt;p>2、minibase 虚拟机配置要求如下（本文 Linux 系统全部以 CentOS-7.5-x86-1804 为例）。&lt;br>
+2.1、使用 yum 安装需要虚拟机可以正常上网，yum 安装前可以先测试下虚拟机联网情况。 &lt;br>
+2.2、安装 &lt;code>epel-release&lt;/code>。注：&lt;code>Extra Packages for Enterprise Linux&lt;/code> 是为“红帽系”的操作系统提供额外的软件包，适用于 RHEL、CentOS 和 Scientific Linux。相当于是一个软件仓库，大多数 rpm 包在官方 repository 中是找不到的）。&lt;code>yum install -y epel-release&lt;/code>。&lt;br>
+2.3、注意：如果 Linux 安装的是最小系统版，还需要安装如下工具；如果安装的是 Linux 桌面标准版，不需要执行如下操作.&lt;/p>
+&lt;pre tabindex="0">&lt;code># net-tool：工具包集合，包含 ifconfig 等命令。
+yum install -y net-tools
+# vim：编辑器
+yum install -y vim
+&lt;/code>&lt;/pre>&lt;p>3、关闭防火墙，关闭防火墙开机自启&lt;/p>
+&lt;pre tabindex="0">&lt;code>systemctl stop firewalld
+systemctl disable firewalld.service
+&lt;/code>&lt;/pre>&lt;p>注意：在企业开发时，通常单个服务器的防火墙时关闭的。公司整体对外会设置非常安全的防火墙。&lt;/p>
+&lt;p>4、创建 test 用户，并修改 test 用户的密码&lt;/p>
+&lt;pre tabindex="0">&lt;code>useradd test
+passwd test
+&lt;/code>&lt;/pre>&lt;p>5、配置 test 用户具有 root 权限，方便后期加 sudo 执行 root 权限的命令 &lt;code>vim /etc/sudoers&lt;/code>。
+修改 &lt;code>/etc/sudoers&lt;/code> 文件，在 &lt;code>%wheel&lt;/code> 这行下面添加一行，如下所示：&lt;/p>
+&lt;pre tabindex="0">&lt;code>## Allow root to run any commands anywhere root ALL=(ALL) ALL
+## Allows people in group wheel to run all commands %wheel ALL=(ALL) ALL
+test ALL=(ALL) NOPASSWD:ALL
+&lt;/code>&lt;/pre>&lt;p>注意：test 这一行不要直接放到 root 行下面，因为所有用户都属于 wheel 组，你先配置了 test 具有免密功能，但是程序执行到 &lt;code>%wheel&lt;/code> 行时，该功能又被覆盖回需要密码。所以 test 要放到 &lt;code>%wheel&lt;/code> 这行下面。&lt;/p>
+&lt;p>6、在 &lt;code>/opt&lt;/code> 目录下创建文件夹，并修改所属主和所属组。&lt;br>
+6.1、在 &lt;code>/opt&lt;/code> 目录下创建 &lt;code>module&lt;/code>、&lt;code>software&lt;/code> 文件夹。&lt;/p>
+&lt;pre tabindex="0">&lt;code>mkdir /opt/module
+mkdir /opt/software
+&lt;/code>&lt;/pre>&lt;p>6.2、修改 module、software 文件夹的所有者和所属组均为 test 用户。&lt;/p>
+&lt;pre tabindex="0">&lt;code>chown test:test /opt/module
+chown test:test /opt/software
+&lt;/code>&lt;/pre>&lt;p>6.3、查看 module、software 文件夹的所有者和所属组&lt;/p>
+&lt;pre tabindex="0">&lt;code>[root@minibase ~]# cd /opt/
+[root@minibase opt]# ll
+总用量 12
+drwxr-xr-x. 2 atguigu test 4096 5 月 28 17:18 module
+drwxr-xr-x. 2 root root 4096 9 月 7 2017 rh
+drwxr-xr-x. 2 atguigu test 4096 5 月 28 17:18 software
+&lt;/code>&lt;/pre>&lt;p>7、卸载虚拟机自带的 JDK&lt;br>
+注意：如果你的虚拟机是最小化安装不需要执行这一步。&lt;/p>
+&lt;pre tabindex="0">&lt;code>rpm -qa | grep -i java | xargs -n1 rpm -e --nodeps
+rpm -qa：查询所安装的所有 rpm 软件包
+grep -i：忽略大小写
+xargs -n1：表示每次只传递一个参数
+rpm -e –nodeps：强制卸载软件
+&lt;/code>&lt;/pre>&lt;p>8、重启虚拟机 &lt;code>reboot&lt;/code>&lt;/p>
+&lt;h2 id="二克隆虚拟机">二、克隆虚拟机&lt;/h2>&lt;p>1、利用模板机 minibase，克隆虚拟机：minibase-01。 &lt;br>
+注意：克隆时，要先关闭 minibase。&lt;/p>
+&lt;p>2、修改克隆机 IP，以下以 minibase-01 举例说明&lt;br>
+2.1、修改克隆虚拟机的静态 IP&lt;/p>
+&lt;pre tabindex="0">&lt;code>vim /etc/sysconfig/network-scripts/ifcfg-ens33
+&lt;/code>&lt;/pre>&lt;p>改成&lt;/p>
+&lt;pre tabindex="0">&lt;code>DEVICE=ens33
+TYPE=Ethernet
+ONBOOT=yes
+BOOTPROTO=static
+NAME=&amp;#34;ens33&amp;#34;
+IPADDR=192.168.10.201
+PREFIX=24
+GATEWAY=192.168.10.2
+DNS1=192.168.10.2
+&lt;/code>&lt;/pre>&lt;p>2.2、查看 Linux 虚拟机的虚拟网络编辑器，编辑 -&amp;gt; 虚拟网络编辑器 -&amp;gt;VMnet8&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/tool/%e8%99%9a%e6%8b%9f%e6%9c%ba%20minibase/308483353.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/tool/%e8%99%9a%e6%8b%9f%e6%9c%ba%20minibase/1904692610.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+2.2、查看 Windows 系统适配器 VMware Network Adapter VMnet8 的 IP 地址
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/tool/%e8%99%9a%e6%8b%9f%e6%9c%ba%20minibase/788297496.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+2.4、保证 Linux 系统 ifcfg-ens33 文件中 IP 地址、虚拟网络编辑器地址和 Windows 系统 VM8 网络 IP 地址相同。&lt;/p>
+&lt;p>3、修改克隆机主机名，以下以 minibase-01 举例说明 &lt;br>
+3.1、修改主机名称&lt;/p>
+&lt;pre tabindex="0">&lt;code>vim /etc/hostname
+&lt;/code>&lt;/pre>&lt;p>3.2、配置 Linux 克隆机主机名称映射 hosts 文件。&lt;/p>
+&lt;pre tabindex="0">&lt;code>vim /etc/hosts
+# 添加如下内容
+192.168.10.201 minibase-01
+&lt;/code>&lt;/pre>&lt;p>3.3、重启克隆机 minibase-01 &lt;code>reboot&lt;/code>
+3.4、修改 windows 的主机映射文件（hosts 文件）&lt;br>
+（a）进入 &lt;code>C:\Windows\System32\drivers\etc&lt;/code> 路径。&lt;br>
+（b）打开 &lt;code>hosts&lt;/code> 文件并添加如下内容，然后保存。&lt;/p>
+&lt;pre tabindex="0">&lt;code>192.168.10.201 minibase-01
+&lt;/code>&lt;/pre></description></item></channel></rss>
