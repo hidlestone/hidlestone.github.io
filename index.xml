@@ -1014,7 +1014,755 @@ alter table person add column country varchar(2)
 &lt;/ul>
 &lt;h3 id="32版本">3.2、版本&lt;/h3>&lt;p>从第一点可以知道，Liquibase 判断是否运行过一个 sql 的方式是 id 和 MD5SUM ，但是 Liquibase 在跨版本更新的时候可能会改变 MD5 的算法，所以不要随便升级 Liquibase 的版本。&lt;/p>
 &lt;h3 id="33验证">3.3、验证&lt;/h3>&lt;p>sql 不要包含关键字，为了避免线上环境部署正常，写入 changeSet 的 sql 需要在dev数据库验证过的。&lt;/p>
-&lt;h3 id="34验证-databasechangeloglock">3.4、验证 databasechangeloglock&lt;/h3>&lt;p>Liquibase 在执行时会在 &lt;code>databasechangeloglock&lt;/code> 表中上锁，如果此时脚本运行异常或者不明条件的终止了项目的启动，有概率 databasechangeloglock 表不会解除锁定，如果出现这种情况，可以在确保需要执行的 changeSet 没问题的情况下，手动修改表中的 LOCKED 字段。&lt;/p></description></item><item><title>MySql 数据库设计规范</title><link>https://hidlestone.github.io/blog/other/mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83/</link><pubDate>Tue, 06 Dec 2022 15:58:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/other/mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83/</guid><description>&lt;h2 id="一规范背景与目的">一、规范背景与目的&lt;/h2>&lt;p>MySQL 数据库与 Oracle、 SQL Server 等数据库相比，有其内核上的优势与劣势。我们在使用 MySQL 数据库的时候需要遵循一定规范，扬长避短。本规范旨在帮助或指导 RD、QA、OP 等技术人员做出适合线上业务的数据库设计。在数据库变更和处理流程、数据库表设计、SQL 编写等方面予以规范，从而为公司业务系统稳定、健康地运行提供保障。&lt;/p>
+&lt;h3 id="34验证-databasechangeloglock">3.4、验证 databasechangeloglock&lt;/h3>&lt;p>Liquibase 在执行时会在 &lt;code>databasechangeloglock&lt;/code> 表中上锁，如果此时脚本运行异常或者不明条件的终止了项目的启动，有概率 databasechangeloglock 表不会解除锁定，如果出现这种情况，可以在确保需要执行的 changeSet 没问题的情况下，手动修改表中的 LOCKED 字段。&lt;/p></description></item><item><title>RabbitMQ</title><link>https://hidlestone.github.io/blog/bigdata/rabbitmq/rabbitmq/</link><pubDate>Sat, 25 Mar 2023 09:43:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/bigdata/rabbitmq/rabbitmq/</guid><description>&lt;h2 id="一消息队列">一、消息队列&lt;/h2>&lt;h3 id="11简介">1.1、简介&lt;/h3>&lt;p>消息队列是实现应用程序和应用程序之间通信的中间件产品。
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3777908477.png" alt="" loading="lazy" />
+&lt;/figure>
+消息队列底层实现的两大主流方式&lt;/p>
+&lt;ul>
+&lt;li>由于消息队列执行的是跨应用的信息传递，所以制定底层通信标准非常必要。&lt;/li>
+&lt;li>目前主流的消息队列通信协议标准包括：
+&lt;ul>
+&lt;li>&lt;code>AMQP (Advanced Message Queuing Protocol)&lt;/code>：通用协议，IBM 公司研发。&lt;/li>
+&lt;li>&lt;code>JMS (Java Message Service)&lt;/code>：专门为 Java 语言服务，SUN 公司研发，一组由 Java 接口组成的 Java 标准。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;/ul>
+&lt;h3 id="12amqp-和-jms-对比">1.2、AMQP 和 JMS 对比&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/622615821.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="13各主流-mq-产品对比">1.3、各主流 MQ 产品对比&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2921402828.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="二rabbitmq-简介">二、RabbitMQ 简介&lt;/h2>&lt;h3 id="21介绍">2.1、介绍&lt;/h3>&lt;p>官网地址：&lt;a href="https://www.rabbitmq.com/">https://www.rabbitmq.com/&lt;/a>
+RabbitMQ 是一款基于 AMQP、由 Erlang 语言开发的消息队列产品，2007 年 Rabbit 技术公司发布了它的 1.0 版本。
+下载 erlang：&lt;a href="http://www.erlang.org/downloads">http://www.erlang.org/downloads&lt;/a>
+下载 RabbitMQ：&lt;a href="http://www.rabbitmq.com/download.html">http://www.rabbitmq.com/download.html&lt;/a>&lt;/p>
+&lt;h3 id="22rabbitmq-体系结构">2.2、RabbitMQ 体系结构&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1526099318.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="三-rabbitmq-工作模式">三、 RabbitMQ 工作模式&lt;/h2>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/4031043160.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="31work-queues">3.1、&lt;code>Work Queues&lt;/code>&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1667418771.png" alt="" loading="lazy" />
+&lt;/figure>
+多个消费者监听同一个队列，则各消费者之间对同一个消息是竞争的关系。
+Work Queues 工作模式适用于任务较重或任务较多的情况，多消费者分摊任务可以提高消息处理的效率。&lt;/p>
+&lt;h3 id="32publishsubscribe">3.2、&lt;code>Publish/Subscribe&lt;/code>&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3294175851.png" alt="" loading="lazy" />
+&lt;/figure>
+组件之间关系：&lt;/p>
+&lt;ul>
+&lt;li>生产者把消息发送到交换机。&lt;/li>
+&lt;li>队列直接和交换机绑定。&lt;/li>
+&lt;/ul>
+&lt;p>工作机制：消息发送到交换机上，就会以广播的形式发送给所有已绑定队列。&lt;/p>
+&lt;p>理解概念：&lt;/p>
+&lt;ul>
+&lt;li>Publish：发布，这里就是把消息发送到交换机上。&lt;/li>
+&lt;li>Subscribe：订阅，这里只要把队列和交换机绑定，事实上就形成了一种订阅关系。&lt;/li>
+&lt;/ul>
+&lt;h3 id="33routing">3.3、&lt;code>Routing&lt;/code>&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3462299028.png" alt="" loading="lazy" />
+&lt;/figure>
+通过『路由绑定』的方式，把交换机和队列关联起来。
+交换机和队列通过路由键进行绑定。
+生产者发送消息时不仅要指定交换机，还要指定路由键。
+交换机接收到消息会发送到路由键绑定的队列。
+在编码上与 Publish/Subscribe 发布与订阅模式的区别：&lt;/p>
+&lt;ul>
+&lt;li>交换机的类型为：Direct。&lt;/li>
+&lt;li>队列绑定交换机的时候需要指定 routing key。&lt;/li>
+&lt;/ul>
+&lt;p>如果一个交换机通过相同的 routing key 绑定了多个队列，就会有广播效果。
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2652264030.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="34topics">3.4、&lt;code>Topics&lt;/code>&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/4290031693.png" alt="" loading="lazy" />
+&lt;/figure>
+Topic 类型与 Direct 相比，都是可以根据 RoutingKey 把消息路由到不同的队列。只不过 Topic 类型 Exchange 可以让队列在绑定 Routing key 的时候使用通配符。
+Routingkey 一般都是由一个或多个单词组成，多个单词之间以 &lt;code>.&lt;/code> 分割，例如：&lt;code>item.insert&lt;/code>。
+通配符规则：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>#&lt;/code>：匹配零个或多个词。&lt;/li>
+&lt;li>&lt;code>*&lt;/code>：匹配一个词。
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/135174683.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/li>
+&lt;/ul>
+&lt;h3 id="35rpc">3.5、&lt;code>RPC&lt;/code>&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3003185359.png" alt="" loading="lazy" />
+&lt;/figure>
+远程过程调用，本质上是同步调用，和我们使用 OpenFeign 调用远程接口一样。
+所以这不是典型的消息队列工作方式，就不展开说明了。&lt;/p>
+&lt;h3 id="36publisher-confirms">3.6、&lt;code>Publisher Confirms&lt;/code>&lt;/h3>&lt;p>发送端消息确认。&lt;/p>
+&lt;h3 id="37工作模式总结">3.7、工作模式总结&lt;/h3>&lt;p>直接发送到队列：底层使用了默认交换机。
+经过交换机发送到队列：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>Fanout&lt;/code>：没有 Routing key 直接绑定队列。&lt;/li>
+&lt;li>&lt;code>Direct&lt;/code>：通过 Routing key 绑定队列，消息发送到绑定的队列上。
+&lt;ul>
+&lt;li>一个交换机绑定一个队列：定点发送。&lt;/li>
+&lt;li>一个交换机绑定多个队列：广播发送。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>&lt;code>Topic&lt;/code>：针对 Routing key 使用通配符。&lt;/li>
+&lt;/ul>
+&lt;h2 id="四整合-springboot">四、整合 SpringBoot&lt;/h2>&lt;p>生产者：&lt;/p>
+&lt;pre tabindex="0">&lt;code>import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+@SpringBootTest
+public class RabbitMQTest {
+public static final String EXCHANGE_DIRECT = &amp;#34;exchange.direct.order&amp;#34;;
+public static final String ROUTING_KEY = &amp;#34;order&amp;#34;;
+@Autowired
+private RabbitTemplate rabbitTemplate;
+@Test
+public void testSendMessage () {
+rabbitTemplate.convertAndSend (
+EXCHANGE_DIRECT,
+ROUTING_KEY,
+&amp;#34;Hello atguigu&amp;#34;);
+}
+}
+&lt;/code>&lt;/pre>&lt;p>消费者：&lt;/p>
+&lt;pre tabindex="0">&lt;code>import lombok.extern.slf4j.Slf4j;
+import com.rabbitmq.client.Channel;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.Exchange;
+import org.springframework.amqp.rabbit.annotation.Queue;
+import org.springframework.amqp.rabbit.annotation.QueueBinding;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+@Component
+@Slf4j
+public class MyMessageListener {
+public static final String EXCHANGE_DIRECT = &amp;#34;exchange.direct.order&amp;#34;;
+public static final String ROUTING_KEY = &amp;#34;order&amp;#34;;
+public static final String QUEUE_NAME = &amp;#34;queue.order&amp;#34;;
+@RabbitListener (bindings = @QueueBinding (
+value = @Queue (value = QUEUE_NAME, durable = &amp;#34;true&amp;#34;),
+exchange = @Exchange (value = EXCHANGE_DIRECT),
+key = {ROUTING_KEY}
+))
+public void processMessage (String dateString,
+Message message,
+Channel channel) {
+log.info (dateString);
+}
+}
+&lt;/code>&lt;/pre>&lt;h2 id="五消息可靠性">五、消息可靠性&lt;/h2>&lt;h3 id="51消息没有发送到消息队列">5.1、消息没有发送到消息队列&lt;/h3>&lt;ul>
+&lt;li>1、在生产者端进行确认，具体操作中我们会分别针对交换机和队列来确认，如果没有成功发送到消息队列服务器上，那就可以尝试重新发送。&lt;/li>
+&lt;li>2、为目标交换机指定备份交换机，当目标交换机投递失败时，把消息投递至备份交换机。&lt;/li>
+&lt;/ul>
+&lt;h4 id="511生产端确认">5.1.1、生产端确认&lt;/h4>&lt;p>&lt;strong>1、yaml&lt;/strong>
+注意：&lt;code>publisher-confirm-type&lt;/code> 和 &lt;code>publisher-returns&lt;/code> 是两个必须要增加的配置，如果没有则功能不生效。&lt;/p>
+&lt;pre tabindex="0">&lt;code>spring:
+rabbitmq:
+host: 192.168.200.100
+port: 5672
+username: guest
+password: 123456
+virtual-host: /
+publisher-confirm-type: CORRELATED # 交换机的确认
+publisher-returns: true # 队列的确认
+&lt;/code>&lt;/pre>&lt;p>&lt;strong>2、创建配置类&lt;/strong>
+这里需要声明回调函数来接收 RabbitMQ 服务器返回的确认信息：&lt;/p>
+&lt;pre tabindex="0">&lt;code>| 方法名 | 方法功能 | 所属接口 | 接口所属类 |
+| ----------------- | ------------------------ | --------------- | -------------- |
+| confirm () | 确认消息是否发送到交换机 | ConfirmCallback | RabbitTemplate |
+| returnedMessage () | 确认消息是否发送到队列 | ReturnsCallback | RabbitTemplate |
+&lt;/code>&lt;/pre>&lt;p>然后，就是对 RabbitTemplate 的功能进行增强，因为回调函数所在对象必须设置到 RabbitTemplate 对象中才能生效。
+原本 RabbitTemplate 对象并没有生产者端消息确认的功能，要给它设置对应的组件才可以。
+而设置对应的组件，需要调用 RabbitTemplate 对象下面两个方法：&lt;/p>
+&lt;pre tabindex="0">&lt;code>| 设置组件调用的方法 | 所需对象类型 |
+| -------------------- | ----------------------- |
+| setConfirmCallback () | ConfirmCallback 接口类型 |
+| setReturnCallback () | ReturnCallback 接口类型 |
+&lt;/code>&lt;/pre>&lt;p>&lt;strong>3、配置类代码&lt;/strong>
+yaml：&lt;/p>
+&lt;pre tabindex="0">&lt;code>spring:
+rabbitmq:
+host: localhost
+port: 5672
+username: guest
+password: guest
+# 开启发送端确认
+publisher-confirm-type: correlated
+# 开启发送端消息抵达队列的确认
+publisher-returns: true
+template:
+# 只要抵达队列，以异步发送优先回调我们这个returnConfirm
+mandatory: true
+&lt;/code>&lt;/pre>&lt;p>代码：&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Configuration
+public class RabbitConfig {
+@Autowired
+private RabbitTemplate rabbitTemplate;
+@PostConstruct
+public void initRabbitTemplate() {
+// 设置确认回调
+rabbitTemplate.setConfirmCallback((correlationData, ack, cause) -&amp;gt; {
+if (ack) {
+log.info(&amp;#34;消息成功到达交换机！correlationData={}&amp;#34;, correlationData);
+} else {
+log.error(&amp;#34;消息未到达交换机！correlationData={}, cause={}&amp;#34;, correlationData, cause);
+}
+});
+// 设置返回回调
+rabbitTemplate.setReturnsCallback(returned -&amp;gt; {
+log.error(&amp;#34;消息未到达队列，被返回！exchange={}, routingKey={}, message={}, replyCode={}, replyText={}&amp;#34;,
+returned.getExchange(),
+returned.getRoutingKey(),
+new String(returned.getMessage().getBody()),
+returned.getReplyCode(),
+returned.getReplyText());
+});
+}
+}
+&lt;/code>&lt;/pre>&lt;p>生产者：&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Service
+public class MessageService {
+@Autowired
+private RabbitTemplate rabbitTemplate;
+public void sendMessage() {
+// 1. 创建消息唯一标识
+String messageId = UUID.randomUUID().toString();
+CorrelationData correlationData = new CorrelationData(messageId);
+// 2. 可以在 correlationData 中存储额外信息
+correlationData.setReturnedMessage(
+MessageBuilder.withBody(&amp;#34;Hello RabbitMQ&amp;#34;.getBytes())
+.setMessageId(messageId)
+.build()
+);
+// 3. 发送消息时携带 correlationData
+rabbitTemplate.convertAndSend(
+&amp;#34;exchange-name&amp;#34;,
+&amp;#34;routing-key&amp;#34;,
+&amp;#34;消息内容&amp;#34;,
+correlationData
+);
+}
+}
+&lt;/code>&lt;/pre>&lt;h4 id="512备份交换机">5.1.2、备份交换机&lt;/h4>&lt;p>注意：备份交换机一定要选择 fanout 类型，因为原交换机转入备份交换机时并不会指定路由键。
+创建备份交换机：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/730187655.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1665495969.png" alt="" loading="lazy" />
+&lt;/figure>
+创建备份交换机要绑定的队列：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3339017543.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1105668304.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/688577194.png" alt="" loading="lazy" />
+&lt;/figure>
+针对备份队列创建消费端监听器：&lt;/p>
+&lt;pre tabindex="0">&lt;code>public static final String EXCHANGE_DIRECT_BACKUP = &amp;#34;exchange.direct.order.backup&amp;#34;;
+public static final String QUEUE_NAME_BACKUP = &amp;#34;queue.order.backup&amp;#34;;
+@RabbitListener (bindings = @QueueBinding (
+value = @Queue (value = QUEUE_NAME_BACKUP, durable = &amp;#34;true&amp;#34;),
+exchange = @Exchange (value = EXCHANGE_DIRECT_BACKUP),
+key = {&amp;#34;&amp;#34;}
+))
+public void processMessageBackup (String dateString,
+Message message,
+Channel channel) {
+log.info (&amp;#34;BackUp:&amp;#34; + dateString);
+}
+&lt;/code>&lt;/pre>&lt;h3 id="52消息队列服务器宕机导致内存中消息丢失">5.2、消息队列服务器宕机导致内存中消息丢失&lt;/h3>&lt;p>临时性的交换机和队列也能够接收消息。
+RabbitMQ 服务器重启之后，刚才临时性的交换机和队列都没了。在交换机和队列这二者中，队列是消息存储的容器，队列没了，消息就也跟着没了。
+在后台管理界面创建交换机和队列时，默认就是持久化的模式。
+此时消息也是持久化的，不需要额外设置。&lt;/p>
+&lt;h3 id="53消费端宕机或抛异常导致消息没有成功被消费">5.3、消费端宕机或抛异常导致消息没有成功被消费&lt;/h3>&lt;p>消费端消费消息成功，给服务器返回 ACK 信息，然后消息队列删除该消息。
+消费端消费消息失败，给服务器端返回 NACK 信息，同时把消息恢复为待消费的状态，这样就可以再次取回消息，重试一次（当然，这就需要消费端接口支持幂等性）。&lt;/p>
+&lt;h4 id="531默认情况">5.3.1、默认情况&lt;/h4>&lt;p>ACK 是 acknowledge 的缩写，表示已确认。
+默认情况下，消费端取回消息后，默认会自动返回 ACK 确认消息，所以在前面的测试中消息被消费端消费之后，RabbitMQ 得到 ACK 确认信息就会删除消息。
+但实际开发中，消费端根据消息队列投递的消息执行对应的业务，未必都能执行成功，如果希望能够多次重试，那么默认设定就不满足要求了。
+所以还是要修改成手动确认。&lt;/p>
+&lt;h4 id="532配置">5.3.2、配置&lt;/h4>&lt;p>增加针对监听器的设置：&lt;/p>
+&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-yaml" data-lang="yaml">&lt;span style="display:flex;">&lt;span>&lt;span style="color:#f92672">spring&lt;/span>:
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">rabbitmq&lt;/span>:
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">host&lt;/span>: &lt;span style="color:#ae81ff">192.168.200.100&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">port&lt;/span>: &lt;span style="color:#ae81ff">5672&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">username&lt;/span>: &lt;span style="color:#ae81ff">guest&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">password&lt;/span>: &lt;span style="color:#ae81ff">123456&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">virtual-host&lt;/span>: &lt;span style="color:#ae81ff">/&lt;/span>
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">listener&lt;/span>:
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">simple&lt;/span>:
+&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span> &lt;span style="color:#f92672">acknowledge-mode&lt;/span>: &lt;span style="color:#ae81ff">manual&lt;/span> &lt;span style="color:#75715e"># 把消息确认模式改为手动确认&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>接收消息方法内部逻辑：&lt;/p>
+&lt;ul>
+&lt;li>业务处理成功：手动返回 ACK 信息，表示消息成功消费。&lt;/li>
+&lt;li>业务处理失败：手动返回 NACK 信息，表示消息消费失败。此时有两种后续操作供选择：
+&lt;ul>
+&lt;li>把消息重新放回消息队列，RabbitMQ 会重新投递这条消息，那么消费端将重新消费这条消息 —— 从而让业务代码再执行一遍&lt;/li>
+&lt;li>不把消息放回消息队列，返回 reject 信息表示拒绝，那么这条消息的处理就到此为止&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;/ul>
+&lt;h4 id="533相关-api">5.3.3、相关 API&lt;/h4>&lt;p>&lt;code>basicAck ()&lt;/code> 给 Broker 返回 ACK 确认信息，表示消息已经在消费端成功消费，这样 Broker 就可以把消息删除了。
+参数列表：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
+&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回 ACK 信息。&lt;/li>
+&lt;/ul>
+&lt;p>&lt;code>basicNack ()&lt;/code> 给 Broker 返回 NACK 信息，表示消息在消费端消费失败，此时 Broker 的后续操作取决于参数 requeue 的值。
+参数列表：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
+&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回 ACK 信息。&lt;/li>
+&lt;li>&lt;code>boolean requeue&lt;/code> 取值为 true：Broker 将消息重新放回队列，接下来会重新投递给消费端取值为 false：Broker 将消息标记为已消费，不会放回队列。&lt;/li>
+&lt;/ul>
+&lt;p>&lt;code>basicReject ()&lt;/code> 根据指定的 deliveryTag，对该消息表示拒绝。
+参数列表：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
+&lt;li>&lt;code>boolean requeue&lt;/code> 取值为 true：Broker 将消息重新放回队列，接下来会重新投递给消费端取值为 false：Broker 将消息标记为已消费，不会放回队列。&lt;/li>
+&lt;/ul>
+&lt;h4 id="534完整代码示例">5.3.4、完整代码示例&lt;/h4>&lt;pre tabindex="0">&lt;code>import com.rabbitmq.client.Channel;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.Exchange;
+import org.springframework.amqp.rabbit.annotation.Queue;
+import org.springframework.amqp.rabbit.annotation.QueueBinding;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+import java.io.IOException;
+@Component
+@Slf4j
+public class MyMessageListener {
+public static final String EXCHANGE_DIRECT = &amp;#34;exchange.direct.order&amp;#34;;
+public static final String ROUTING_KEY = &amp;#34;order&amp;#34;;
+public static final String QUEUE_NAME = &amp;#34;queue.order&amp;#34;;
+// 修饰监听方法
+@RabbitListener (
+// 设置绑定关系
+bindings = @QueueBinding (
+// 配置队列信息：durable 设置为 true 表示队列持久化；autoDelete 设置为 false 表示关闭自动删除
+value = @Queue (value = QUEUE_NAME, durable = &amp;#34;true&amp;#34;, autoDelete = &amp;#34;false&amp;#34;),
+// 配置交换机信息：durable 设置为 true 表示队列持久化；autoDelete 设置为 false 表示关闭自动删除
+exchange = @Exchange (value = EXCHANGE_DIRECT, durable = &amp;#34;true&amp;#34;, autoDelete = &amp;#34;false&amp;#34;),
+// 配置路由键信息
+key = {ROUTING_KEY}
+))
+public void processMessage (String dataString, Message message, Channel channel) throws IOException {
+// 1、获取当前消息的 deliveryTag 值备用
+long deliveryTag = message.getMessageProperties ().getDeliveryTag ();
+try {
+// 2、正常业务操作
+log.info (&amp;#34;消费端接收到消息内容：&amp;#34; + dataString);
+// System.out.println (10 / 0);
+// 3、给 RabbitMQ 服务器返回 ACK 确认信息
+channel.basicAck (deliveryTag, false);
+} catch (Exception e) {
+// 4、获取信息，看当前消息是否曾经被投递过
+Boolean redelivered = message.getMessageProperties ().getRedelivered ();
+if (!redelivered) {
+// 5、如果没有被投递过，那就重新放回队列，重新投递，再试一次
+channel.basicNack (deliveryTag, false, true);
+} else {
+// 6、如果已经被投递过，且这一次仍然进入了 catch 块，那么返回拒绝且不再放回队列
+channel.basicReject (deliveryTag, false);
+}
+}
+}
+}
+&lt;/code>&lt;/pre>&lt;h4 id="535要点总结">5.3.5、要点总结&lt;/h4>&lt;ul>
+&lt;li>1、把消息确认模式改为 手动确认。&lt;/li>
+&lt;li>2、调用 Channel 对象的方法返回信息。
+&lt;ul>
+&lt;li>&lt;code>ACK&lt;/code>：Acknowledgement，表示消息处理成功。&lt;/li>
+&lt;li>&lt;code>NACK&lt;/code>：Negative Acknowledgement，表示消息处理失败。&lt;/li>
+&lt;li>&lt;code>Reject&lt;/code>：拒绝，同样表示消息处理失败。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>3、后续操作
+&lt;ul>
+&lt;li>&lt;code>requeue&lt;/code> 为 true：重新放回队列，重新投递，再次尝试。&lt;/li>
+&lt;li>&lt;code>requeue&lt;/code> 为 false：不放回队列，不重新投递。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>4、deliveryTag 消息的唯一标识，查找具体某一条消息的依据。&lt;/li>
+&lt;/ul>
+&lt;h4 id="536流程">5.3.6、流程&lt;/h4>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/4284211176.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="六交付标签机制">六、交付标签机制&lt;/h2>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2689721194.png" alt="" loading="lazy" />
+&lt;/figure>
+deliveryTag 是一个 64 位整数。
+消费端把消息处理结果 ACK、NACK、Reject 等返回给 Broker 之后，Broker 需要对对应的消息执行后续操作，例如删除消息、重新排队或标记为死信等等那么 Broker 就必须知道它现在要操作的消息具体是哪一条。而 deliveryTag 作为消息的唯一标识就很好的满足了这个需求。
+如果交换机是 Fanout 模式，同一个消息广播到了不同队列，deliveryTag 也不会重复，deliveryTag 是 broker 范围唯一的。&lt;/p>
+&lt;h2 id="七消费端限流">七、消费端限流&lt;/h2>&lt;p>设定 prefetch&lt;/p>
+&lt;pre tabindex="0">&lt;code>spring:
+rabbitmq:
+host: 192.168.200.100
+port: 5672
+username: guest
+password: 123456
+virtual-host: /
+listener:
+simple:
+acknowledge-mode: manual
+prefetch: 1 # 设置每次最多从消息队列服务器取回多少消息
+&lt;/code>&lt;/pre>&lt;h2 id="八消息超时">八、消息超时&lt;/h2>&lt;p>给消息设定一个过期时间，超过这个时间没有被取走的消息就会被删除。&lt;/p>
+&lt;ul>
+&lt;li>给消息设定一个过期时间，超过这个时间没有被取走的消息就会被删除。&lt;/li>
+&lt;li>我们可以从两个层面来给消息设定过期时间：。
+&lt;ul>
+&lt;li>队列层面：在队列层面设定消息的过期时间，并不是队列的过期时间。意思是这个队列中的消息全部使用同一个过期时间。&lt;/li>
+&lt;li>消息本身：给具体的某个消息设定过期时间。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>如果两个层面都做了设置，那么哪个时间短，哪个生效。&lt;/li>
+&lt;/ul>
+&lt;h3 id="81队列层面设置">8.1、队列层面设置&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3015600569.png" alt="" loading="lazy" />
+&lt;/figure>
+设置绑定关系：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/426860266.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;p>测试：
+不启动消费端程序。
+向设置了过期时间的队列中发送 100 条消息。
+等 10 秒后，看是否全部被过期删除。
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/679451282.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="82消息层面设置">8.2、消息层面设置&lt;/h3>&lt;pre tabindex="0">&lt;code>import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessagePostProcessor;
+@Test
+public void testSendMessageTTL () {
+// 1、创建消息后置处理器对象
+MessagePostProcessor messagePostProcessor = (Message message) -&amp;gt; {
+// 设定 TTL 时间，以毫秒为单位
+message.getMessageProperties ().setExpiration (&amp;#34;5000&amp;#34;);
+return message;
+};
+// 2、发送消息
+rabbitTemplate.convertAndSend (
+EXCHANGE_DIRECT,
+ROUTING_KEY,
+&amp;#34;Hello atguigu&amp;#34;, messagePostProcessor);
+}
+&lt;/code>&lt;/pre>&lt;p>发送到普通队列上：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1871311773.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="九死信和死信队列">九、死信和死信队列&lt;/h2>&lt;p>概念：当一个消息无法被消费，它就变成了死信。
+死信产生的原因大致有下面三种：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>拒绝&lt;/code>：消费者拒接消息，&lt;code>basicNack ()/basicReject ()&lt;/code>，并且不把消息重新放入原目标队列，requeue=false。&lt;/li>
+&lt;li>&lt;code>溢出&lt;/code>：队列中消息数量到达限制。比如队列最大只能存储 10 条消息，且现在已经存储了 10 条，此时如果再发送一条消息进来，- 根据先进先出原则，队列中最早的消息会变成死信。&lt;/li>
+&lt;li>&lt;code>超时&lt;/code>：消息到达超时时间未被消费。&lt;/li>
+&lt;/ul>
+&lt;p>死信的处理方式大致有下面三种：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>丢弃&lt;/code>：对不重要的消息直接丢弃，不做处理。&lt;/li>
+&lt;li>&lt;code>入库&lt;/code>：把死信写入数据库，日后处理。&lt;/li>
+&lt;li>&lt;code>监听&lt;/code>：消息变成死信后进入死信队列，我们专门设置消费端监听死信队列，做后续处理（通常采用）。&lt;/li>
+&lt;/ul>
+&lt;h3 id="91测试相关">9.1、测试相关&lt;/h3>&lt;h4 id="911创建死信交换机和死信队列">9.1.1、创建死信交换机和死信队列&lt;/h4>&lt;p>常规设定即可，没有特殊设置：&lt;/p>
+&lt;ul>
+&lt;li>死信交换机：exchange.dead.letter.video&lt;/li>
+&lt;li>死信队列：queue.dead.letter.video&lt;/li>
+&lt;li>死信路由键：routing.key.dead.letter.video&lt;/li>
+&lt;/ul>
+&lt;h4 id="912创建正常交换机和正常队列">9.1.2、创建正常交换机和正常队列&lt;/h4>&lt;p>注意：一定要注意正常队列有诸多限定和设置，这样才能让无法处理的消息进入死信交换机
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3134238732.png" alt="" loading="lazy" />
+&lt;/figure>
+正常交换机：exchange.normal.video
+正常队列：queue.normal.video
+正常路由键：routing.key.normal.video&lt;/p>
+&lt;p>全部设置完成后参照如下细节：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/382264987.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="92消费端拒收消息">9.2、消费端拒收消息&lt;/h3>&lt;h4 id="921发送消息的代码">9.2.1、发送消息的代码&lt;/h4>&lt;pre tabindex="0">&lt;code>@Test
+public void testSendMessageButReject () {
+rabbitTemplate
+.convertAndSend (
+EXCHANGE_NORMAL,
+ROUTING_KEY_NORMAL,
+&amp;#34;测试死信情况 1：消息被拒绝&amp;#34;);
+}
+&lt;/code>&lt;/pre>&lt;h4 id="922接收消息的代码">9.2.2、接收消息的代码&lt;/h4>&lt;p>1、监听正常队列&lt;/p>
+&lt;pre tabindex="0">&lt;code>@RabbitListener (queues = {QUEUE_NORMAL})
+public void processMessageNormal (Message message, Channel channel) throws IOException {
+// 监听正常队列，但是拒绝消息
+log.info (&amp;#34;★[normal] 消息接收到，但我拒绝。&amp;#34;);
+channel.basicReject (message.getMessageProperties ().getDeliveryTag (), false);
+}
+&lt;/code>&lt;/pre>&lt;p>2、监听死信队列&lt;/p>
+&lt;pre tabindex="0">&lt;code>@RabbitListener (queues = {QUEUE_DEAD_LETTER})
+public void processMessageDead (String dataString, Message message, Channel channel) throws IOException {
+// 监听死信队列
+log.info (&amp;#34;★[dead letter] dataString =&amp;#34; + dataString);
+log.info (&amp;#34;★[dead letter] 我是死信监听方法，我接收到了死信消息&amp;#34;);
+channel.basicAck (message.getMessageProperties ().getDeliveryTag (), false);
+}
+&lt;/code>&lt;/pre>&lt;h3 id="93消息数量超过队列容纳极限">9.3、消息数量超过队列容纳极限&lt;/h3>&lt;p>1、发送消息的代码&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Test
+public void testSendMultiMessage () {
+for (int i = 0; i &amp;lt; 20; i++) {
+rabbitTemplate.convertAndSend (
+EXCHANGE_NORMAL,
+ROUTING_KEY_NORMAL,
+&amp;#34;测试死信情况 2：消息数量超过队列的最大容量&amp;#34; + i);
+}
+}
+&lt;/code>&lt;/pre>&lt;p>2、接收消息的代码&lt;/p>
+&lt;pre tabindex="0">&lt;code>@RabbitListener (queues = {QUEUE_NORMAL})
+public void processMessageNormal (Message message, Channel channel) throws IOException {
+// 监听正常队列
+log.info (&amp;#34;★[normal] 消息接收到。&amp;#34;);
+channel.basicAck (message.getMessageProperties ().getDeliveryTag (), false);
+}
+&lt;/code>&lt;/pre>&lt;p>3、执行效果
+正常队列的参数如下图所示：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3787312808.png" alt="" loading="lazy" />
+&lt;/figure>
+生产者发送 20 条消息之后，消费端死信队列接收到前 10 条消息：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3301138332.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="94消息超时未消费">9.4、消息超时未消费&lt;/h3>&lt;p>1、发送消息的代码
+正常发送一条消息即可，所以使用第一个例子的代码。&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Test
+public void testSendMessageTimeout () {
+rabbitTemplate
+.convertAndSend (
+EXCHANGE_NORMAL,
+ROUTING_KEY_NORMAL,
+&amp;#34;测试死信情况 3：消息超时&amp;#34;);
+}
+&lt;/code>&lt;/pre>&lt;p>2、执行效果
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3030318763.png" alt="" loading="lazy" />
+&lt;/figure>
+因为没有消费端监听程序，所以消息未超时前滞留在队列中：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3548465755.png" alt="" loading="lazy" />
+&lt;/figure>
+消息超时后，进入死信队列：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/4144332461.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="十延迟队列">十、延迟队列&lt;/h2>&lt;p>推迟一段时间后执行指定操作。&lt;/p>
+&lt;h3 id="101基于死信的延迟队列">10.1、基于死信的延迟队列&lt;/h3>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/6281329.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="102基于插件的延迟队列">10.2、基于插件的延迟队列&lt;/h3>&lt;p>&lt;a href="https://github.com/rabbitmq/rabbitmq-delayed-message-exchange">https://github.com/rabbitmq/rabbitmq-delayed-message-exchange&lt;/a>&lt;/p>
+&lt;h2 id="十一事务消息">十一、事务消息&lt;/h2>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1040278731.png" alt="" loading="lazy" />
+&lt;/figure>
+总结：&lt;/p>
+&lt;ul>
+&lt;li>在生产者端使用事务消息和消费端没有关系。&lt;/li>
+&lt;li>在生产者端使用事务消息仅仅是控制事务内的消息是否发送。&lt;/li>
+&lt;li>提交事务就把事务内所有消息都发送到交换机。&lt;/li>
+&lt;li>回滚事务则事务内任何消息都不会被发送。&lt;/li>
+&lt;li>事务控制对消费端无效。&lt;/li>
+&lt;/ul>
+&lt;p>测试回滚事务的情况：&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Test
+@Transactional
+@Rollback(value = true)
+public void testSendMessageInTx() {
+// 1、发送第一条消息
+rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING_KEY, &amp;#34;I am a dragon(tx msg [rollback] ~~~01)&amp;#34;);
+// 2、发送第二条消息
+rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING_KEY, &amp;#34;I am a dragon(tx msg [rollback] ~~~02)&amp;#34;);
+}
+&lt;/code>&lt;/pre>&lt;h2 id="十二惰性队列">十二、惰性队列&lt;/h2>&lt;p>创建队列时，在 Durability 这里有两个选项可以选择。&lt;/p>
+&lt;ul>
+&lt;li>Durable：持久化队列，消息会持久化到硬盘上。&lt;/li>
+&lt;li>Transient：临时队列，不做持久化操作，broker 重启后消息会丢失。&lt;/li>
+&lt;/ul>
+&lt;p>未设置惰性模式时队列的持久化机制：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/153289992.png" alt="" loading="lazy" />
+&lt;/figure>
+惰性队列的工作方式：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3853458060.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="121创建惰性队列">12.1、创建惰性队列&lt;/h3>&lt;p>官网说明：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/1337591646.png" alt="" loading="lazy" />
+&lt;/figure>
+队列可以创建为默认或惰性模式，模式指定方式是：&lt;/p>
+&lt;ul>
+&lt;li>使用队列策略（建议）&lt;/li>
+&lt;li>设置 &lt;code>queue.declare&lt;/code> 参数&lt;/li>
+&lt;/ul>
+&lt;p>如果策略和队列参数同时指定，那么队列参数有更高优先级。如果队列模式是在声明时通过可选参数指定的，那么只能通过删除队列再重新创建来修改。&lt;/p>
+&lt;p>1、基于策略方式设定：&lt;/p>
+&lt;pre tabindex="0">&lt;code># 登录Docker容器
+docker exec -it rabbitmq /bin/bash
+# 运行rabbitmqctl命令
+rabbitmqctl set_policy Lazy &amp;#34;^lazy-queue$&amp;#34; &amp;#39;{&amp;#34;queue-mode&amp;#34;:&amp;#34;lazy&amp;#34;}&amp;#39; --apply-to queues
+&lt;/code>&lt;/pre>&lt;p>命令解读：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>rabbitmqctl&lt;/code> 命令所在目录是：/opt/rabbitmq/sbin，该目录已配置到 Path 环境变量。&lt;/li>
+&lt;li>&lt;code>set_policy&lt;/code> 是子命令，表示设置策略。&lt;/li>
+&lt;li>&lt;code>Lazy&lt;/code> 是当前要设置的策略名称，是我们自己自定义的，不是系统定义的。&lt;/li>
+&lt;li>&lt;code>&amp;quot;^lazy-queue$&amp;quot;&lt;/code> 是用正则表达式限定的队列名称，凡是名称符合这个正则表达式的队列都会应用这里的设置。&lt;/li>
+&lt;li>&lt;code>'{&amp;quot;queue-mode&amp;quot;:&amp;quot;lazy&amp;quot;}'&lt;/code> 是一个 JSON 格式的参数设置指定了队列的模式为 &amp;ldquo;lazy&amp;rdquo;。&lt;/li>
+&lt;li>&lt;code>–-apply-to&lt;/code> 参数指定该策略将应用于队列（queues）级别。&lt;/li>
+&lt;li>命令执行后，所有名称符合正则表达式的队列都会应用指定策略，包括未来新创建的队列。&lt;/li>
+&lt;/ul>
+&lt;p>如果需要修改队列模式可以执行如下命令（不必删除队列再重建）：&lt;/p>
+&lt;pre tabindex="0">&lt;code>rabbitmqctl set_policy Lazy &amp;#34;^lazy-queue$&amp;#34; &amp;#39;{&amp;#34;queue-mode&amp;#34;:&amp;#34;default&amp;#34;}&amp;#39; --apply-to queues
+&lt;/code>&lt;/pre>&lt;p>2、在声明队列时使用参数设定&lt;/p>
+&lt;ul>
+&lt;li>参数名称：x-queue-mode&lt;/li>
+&lt;li>可用参数值：
+&lt;ul>
+&lt;li>default&lt;/li>
+&lt;li>lazy&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>不设置就是取值为 default&lt;/li>
+&lt;/ul>
+&lt;p>Java 代码原生 API 设置方式：&lt;/p>
+&lt;pre tabindex="0">&lt;code>Map&amp;lt;String, Object&amp;gt; args = new HashMap&amp;lt;String, Object&amp;gt;();
+args.put(&amp;#34;x-queue-mode&amp;#34;, &amp;#34;lazy&amp;#34;);
+channel.queueDeclare(&amp;#34;myqueue&amp;#34;, false, false, false, args);
+&lt;/code>&lt;/pre>&lt;p>Java 代码注解设置方式：&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Queue(value = QUEUE_NAME, durable = &amp;#34;true&amp;#34;, autoDelete = &amp;#34;false&amp;#34;, arguments = {
+@Argument(name = &amp;#34;x-queue-mode&amp;#34;, value = &amp;#34;lazy&amp;#34;)
+})
+&lt;/code>&lt;/pre>&lt;h3 id="122测试代码">12.2、测试代码&lt;/h3>&lt;pre tabindex="0">&lt;code>import com.rabbitmq.client.Channel;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.*;
+import org.springframework.stereotype.Component;
+@Component
+@Slf4j
+public class MyLazyMessageProcessor {
+public static final String EXCHANGE_LAZY_NAME = &amp;#34;exchange.atguigu.lazy&amp;#34;;
+public static final String ROUTING_LAZY_KEY = &amp;#34;routing.key.atguigu.lazy&amp;#34;;
+public static final String QUEUE_LAZY_NAME = &amp;#34;queue.atguigu.lazy&amp;#34;;
+@RabbitListener(bindings = @QueueBinding(
+value = @Queue(value = QUEUE_LAZY_NAME, durable = &amp;#34;true&amp;#34;, autoDelete = &amp;#34;false&amp;#34;, arguments = {
+@Argument(name = &amp;#34;x-queue-mode&amp;#34;, value = &amp;#34;lazy&amp;#34;)
+}),
+exchange = @Exchange(value = EXCHANGE_LAZY_NAME, durable = &amp;#34;true&amp;#34;, autoDelete = &amp;#34;false&amp;#34;),
+key = {ROUTING_LAZY_KEY}
+))
+public void processMessageLazy(String data, Message message, Channel channel) {
+log.info(&amp;#34;消费端接收到消息：&amp;#34; + data);
+}
+}
+&lt;/code>&lt;/pre>&lt;p>基于消费端 @RabbitListener 注解中的配置，自动创建了队列：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3347911144.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="123惰性队列应用场景">12.3、惰性队列：应用场景&lt;/h3>&lt;p>使用惰性队列的主要原因之一是支持非常长的队列（数百万条消息）。由于各种原因，排队可能会变得很长：&lt;/p>
+&lt;ul>
+&lt;li>消费者离线/崩溃/停机进行维护。&lt;/li>
+&lt;li>突然出现消息进入高峰，生产者的速度超过了消费者。&lt;/li>
+&lt;li>消费者比正常情况慢。&lt;/li>
+&lt;/ul>
+&lt;h2 id="十三优先级队列">十三、优先级队列&lt;/h2>&lt;p>机制说明：&lt;/p>
+&lt;ul>
+&lt;li>默认情况：基于队列先进先出的特性，通常来说，先入队的先投递。&lt;/li>
+&lt;li>设置优先级之后：优先级高的消息更大几率先投递。&lt;/li>
+&lt;li>关键参数：&lt;code>x-max-priority&lt;/code>。&lt;/li>
+&lt;/ul>
+&lt;p>消息的优先级设置：
+RabbitMQ 允许我们使用一个正整数给消息设定优先级。
+消息的优先级数值取值范围：1&lt;del>255。
+RabbitMQ 官网建议在1&lt;/del>5之间设置消息的优先级（优先级越高，占用CPU、内存等资源越多）。
+操作：&lt;/p>
+&lt;ul>
+&lt;li>队列在声明时可以指定参数：x-max-priority。&lt;/li>
+&lt;li>默认值：0 此时消息即使设置优先级也无效。&lt;/li>
+&lt;li>指定一个正整数值：消息的优先级数值不能超过这个。&lt;/li>
+&lt;/ul>
+&lt;h3 id="131创建相关资源">13.1、创建相关资源&lt;/h3>&lt;p>创建交换机：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2093693591.png" alt="" loading="lazy" />
+&lt;/figure>
+创建队列：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3130688411.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2430723926.png" alt="" loading="lazy" />
+&lt;/figure>
+队列绑定交换机：
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/3144052880.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2943068222.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="132测试代码">13.2、测试代码&lt;/h3>&lt;p>生产者：&lt;/p>
+&lt;pre tabindex="0">&lt;code>import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.test.context.SpringBootTest;
+@SpringBootTest
+public class RabbitMQTest {
+public static final String EXCHANGE_PRIORITY = &amp;#34;exchange.test.priority&amp;#34;;
+public static final String ROUTING_KEY_PRIORITY = &amp;#34;routing.key.test.priority&amp;#34;;
+@Resource
+private RabbitTemplate rabbitTemplate;
+@Test
+public void testSendMessage() {
+rabbitTemplate.convertAndSend(EXCHANGE_PRIORITY, ROUTING_KEY_PRIORITY, &amp;#34;I am a message with priority 1.&amp;#34;, message-&amp;gt;{
+message.getMessageProperties().setPriority(1);
+return message;
+});
+}
+}
+&lt;/code>&lt;/pre>&lt;p>消费者：&lt;/p>
+&lt;pre tabindex="0">&lt;code>@Slf4j
+@Component
+public class MyMessageProcessor {
+public static final String QUEUE_PRIORITY = &amp;#34;queue.test.priority&amp;#34;;
+@RabbitListener(queues = {QUEUE_PRIORITY})
+public void processPriorityMessage(String data, Message message, Channel channel) throws IOException {
+log.info(data);
+channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+}
+}
+&lt;/code>&lt;/pre>&lt;p>&lt;figure>
+&lt;img src="http://wordplay.work/usr/uploads/2025/03/2437555203.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p></description></item><item><title>MySql 数据库设计规范</title><link>https://hidlestone.github.io/blog/other/mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83/</link><pubDate>Tue, 06 Dec 2022 15:58:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/other/mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83/</guid><description>&lt;h2 id="一规范背景与目的">一、规范背景与目的&lt;/h2>&lt;p>MySQL 数据库与 Oracle、 SQL Server 等数据库相比，有其内核上的优势与劣势。我们在使用 MySQL 数据库的时候需要遵循一定规范，扬长避短。本规范旨在帮助或指导 RD、QA、OP 等技术人员做出适合线上业务的数据库设计。在数据库变更和处理流程、数据库表设计、SQL 编写等方面予以规范，从而为公司业务系统稳定、健康地运行提供保障。&lt;/p>
 &lt;h2 id="二设计规范">二、设计规范&lt;/h2>&lt;h3 id="21数据库设计">2.1、数据库设计&lt;/h3>&lt;p>以下所有规范会按照【高危】、【强制】、【建议】三个级别进行标注，遵守优先级从高到低。&lt;/p>
 &lt;p>对于不满足【高危】和【强制】两个级别的设计，DBA 会强制打回要求修改。&lt;/p>
 &lt;h4 id="211一般命名规则">2.1.1、一般命名规则&lt;/h4>&lt;ol>
