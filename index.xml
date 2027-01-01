@@ -1087,7 +1087,8 @@ Work Queues 工作模式适用于任务较重或任务较多的情况，多消�
 &lt;h3 id="34topics">3.4、&lt;code>Topics&lt;/code>&lt;/h3>&lt;p>&lt;figure>
 &lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/4290031693.png" alt="" loading="lazy" />
 &lt;/figure>
-Topic 类型与 Direct 相比，都是可以根据 RoutingKey 把消息路由到不同的队列。只不过 Topic 类型 Exchange 可以让队列在绑定 Routing key 的时候使用通配符。
+Topic 类型与 Direct 相比，都是可以根据 RoutingKey 把消息路由到不同的队列。只不过 Topic 类型 Exchange 可以让队列在绑定
+Routing key 的时候使用通配符。
 Routingkey 一般都是由一个或多个单词组成，多个单词之间以 &lt;code>.&lt;/code> 分割，例如：&lt;code>item.insert&lt;/code>。
 通配符规则：&lt;/p>
 &lt;ul>
@@ -1176,7 +1177,7 @@ password: 123456
 virtual-host: /
 publisher-confirm-type: CORRELATED # 交换机的确认
 publisher-returns: true # 队列的确认
-&lt;/code>&lt;/pre>&lt;p>&lt;strong>2、创建配置类&lt;/strong>
+&lt;/code>&lt;/pre>&lt;p>**2、创建配置类 **
 这里需要声明回调函数来接收 RabbitMQ 服务器返回的确认信息：&lt;/p>
 &lt;pre tabindex="0">&lt;code>| 方法名 | 方法功能 | 所属接口 | 接口所属类 |
 | ----------------- | ------------------------ | --------------- | -------------- |
@@ -1189,7 +1190,7 @@ publisher-returns: true # 队列的确认
 | -------------------- | ----------------------- |
 | setConfirmCallback () | ConfirmCallback 接口类型 |
 | setReturnCallback () | ReturnCallback 接口类型 |
-&lt;/code>&lt;/pre>&lt;p>&lt;strong>3、配置类代码&lt;/strong>
+&lt;/code>&lt;/pre>&lt;p>**3、配置类代码 **
 yaml：&lt;/p>
 &lt;pre tabindex="0">&lt;code>spring:
 rabbitmq:
@@ -1202,7 +1203,7 @@ publisher-confirm-type: correlated
 # 开启发送端消息抵达队列的确认
 publisher-returns: true
 template:
-# 只要抵达队列，以异步发送优先回调我们这个returnConfirm
+# 只要抵达队列，以异步发送优先回调我们这个 returnConfirm
 mandatory: true
 &lt;/code>&lt;/pre>&lt;p>代码：&lt;/p>
 &lt;pre tabindex="0">&lt;code>@Configuration
@@ -1292,7 +1293,8 @@ RabbitMQ 服务器重启之后，刚才临时性的交换机和队列都没了�
 &lt;h3 id="53消费端宕机或抛异常导致消息没有成功被消费">5.3、消费端宕机或抛异常导致消息没有成功被消费&lt;/h3>&lt;p>消费端消费消息成功，给服务器返回 ACK 信息，然后消息队列删除该消息。
 消费端消费消息失败，给服务器端返回 NACK 信息，同时把消息恢复为待消费的状态，这样就可以再次取回消息，重试一次（当然，这就需要消费端接口支持幂等性）。&lt;/p>
 &lt;h4 id="531默认情况">5.3.1、默认情况&lt;/h4>&lt;p>ACK 是 acknowledge 的缩写，表示已确认。
-默认情况下，消费端取回消息后，默认会自动返回 ACK 确认消息，所以在前面的测试中消息被消费端消费之后，RabbitMQ 得到 ACK 确认信息就会删除消息。
+默认情况下，消费端取回消息后，默认会自动返回 ACK 确认消息，所以在前面的测试中消息被消费端消费之后，RabbitMQ 得到 ACK
+确认信息就会删除消息。
 但实际开发中，消费端根据消息队列投递的消息执行对应的业务，未必都能执行成功，如果希望能够多次重试，那么默认设定就不满足要求了。
 所以还是要修改成手动确认。&lt;/p>
 &lt;h4 id="532配置">5.3.2、配置&lt;/h4>&lt;p>增加针对监听器的设置：&lt;/p>
@@ -1320,13 +1322,15 @@ RabbitMQ 服务器重启之后，刚才临时性的交换机和队列都没了�
 参数列表：&lt;/p>
 &lt;ul>
 &lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
-&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回 ACK 信息。&lt;/li>
+&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回
+ACK 信息。&lt;/li>
 &lt;/ul>
 &lt;p>&lt;code>basicNack ()&lt;/code> 给 Broker 返回 NACK 信息，表示消息在消费端消费失败，此时 Broker 的后续操作取决于参数 requeue 的值。
 参数列表：&lt;/p>
 &lt;ul>
 &lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
-&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回 ACK 信息。&lt;/li>
+&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回
+ACK 信息。&lt;/li>
 &lt;li>&lt;code>boolean requeue&lt;/code> 取值为 true：Broker 将消息重新放回队列，接下来会重新投递给消费端取值为 false：Broker 将消息标记为已消费，不会放回队列。&lt;/li>
 &lt;/ul>
 &lt;p>&lt;code>basicReject ()&lt;/code> 根据指定的 deliveryTag，对该消息表示拒绝。
@@ -1408,7 +1412,8 @@ channel.basicReject (deliveryTag, false);
 &lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2689721194.png" alt="" loading="lazy" />
 &lt;/figure>
 deliveryTag 是一个 64 位整数。
-消费端把消息处理结果 ACK、NACK、Reject 等返回给 Broker 之后，Broker 需要对对应的消息执行后续操作，例如删除消息、重新排队或标记为死信等等那么 Broker 就必须知道它现在要操作的消息具体是哪一条。而 deliveryTag 作为消息的唯一标识就很好的满足了这个需求。
+消费端把消息处理结果 ACK、NACK、Reject 等返回给 Broker 之后，Broker 需要对对应的消息执行后续操作，例如删除消息、重新排队或标记为死信等等那么
+Broker 就必须知道它现在要操作的消息具体是哪一条。而 deliveryTag 作为消息的唯一标识就很好的满足了这个需求。
 如果交换机是 Fanout 模式，同一个消息广播到了不同队列，deliveryTag 也不会重复，deliveryTag 是 broker 范围唯一的。&lt;/p>
 &lt;h2 id="七消费端限流">七、消费端限流&lt;/h2>&lt;p>设定 prefetch&lt;/p>
 &lt;pre tabindex="0">&lt;code>spring:
@@ -1474,7 +1479,8 @@ ROUTING_KEY,
 死信产生的原因大致有下面三种：&lt;/p>
 &lt;ul>
 &lt;li>&lt;code>拒绝&lt;/code>：消费者拒接消息，&lt;code>basicNack ()/basicReject ()&lt;/code>，并且不把消息重新放入原目标队列，requeue=false。&lt;/li>
-&lt;li>&lt;code>溢出&lt;/code>：队列中消息数量到达限制。比如队列最大只能存储 10 条消息，且现在已经存储了 10 条，此时如果再发送一条消息进来，- 根据先进先出原则，队列中最早的消息会变成死信。&lt;/li>
+&lt;li>&lt;code>溢出&lt;/code>：队列中消息数量到达限制。比如队列最大只能存储 10 条消息，且现在已经存储了 10 条，此时如果再发送一条消息进来，-
+根据先进先出原则，队列中最早的消息会变成死信。&lt;/li>
 &lt;li>&lt;code>超时&lt;/code>：消息到达超时时间未被消费。&lt;/li>
 &lt;/ul>
 &lt;p>死信的处理方式大致有下面三种：&lt;/p>
@@ -1626,9 +1632,9 @@ rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING_KEY, &amp;#34;I am a dragon
 &lt;/ul>
 &lt;p>如果策略和队列参数同时指定，那么队列参数有更高优先级。如果队列模式是在声明时通过可选参数指定的，那么只能通过删除队列再重新创建来修改。&lt;/p>
 &lt;p>1、基于策略方式设定：&lt;/p>
-&lt;pre tabindex="0">&lt;code># 登录Docker容器
+&lt;pre tabindex="0">&lt;code># 登录 Docker 容器
 docker exec -it rabbitmq /bin/bash
-# 运行rabbitmqctl命令
+# 运行 rabbitmqctl 命令
 rabbitmqctl set_policy Lazy &amp;#34;^lazy-queue$&amp;#34; &amp;#39;{&amp;#34;queue-mode&amp;#34;:&amp;#34;lazy&amp;#34;}&amp;#39; --apply-to queues
 &lt;/code>&lt;/pre>&lt;p>命令解读：&lt;/p>
 &lt;ul>
@@ -1690,7 +1696,7 @@ log.info(&amp;#34;消费端接收到消息：&amp;#34; + data);
 &lt;/p>
 &lt;h3 id="123惰性队列应用场景">12.3、惰性队列：应用场景&lt;/h3>&lt;p>使用惰性队列的主要原因之一是支持非常长的队列（数百万条消息）。由于各种原因，排队可能会变得很长：&lt;/p>
 &lt;ul>
-&lt;li>消费者离线/崩溃/停机进行维护。&lt;/li>
+&lt;li>消费者离线 / 崩溃 / 停机进行维护。&lt;/li>
 &lt;li>突然出现消息进入高峰，生产者的速度超过了消费者。&lt;/li>
 &lt;li>消费者比正常情况慢。&lt;/li>
 &lt;/ul>
@@ -1703,7 +1709,7 @@ log.info(&amp;#34;消费端接收到消息：&amp;#34; + data);
 &lt;p>消息的优先级设置：
 RabbitMQ 允许我们使用一个正整数给消息设定优先级。
 消息的优先级数值取值范围：1&lt;del>255。
-RabbitMQ 官网建议在1&lt;/del>5之间设置消息的优先级（优先级越高，占用CPU、内存等资源越多）。
+RabbitMQ 官网建议在 1&lt;/del>5 之间设置消息的优先级（优先级越高，占用 CPU、内存等资源越多）。
 操作：&lt;/p>
 &lt;ul>
 &lt;li>队列在声明时可以指定参数：x-max-priority。&lt;/li>
