@@ -14636,4 +14636,257 @@ DNS1=192.168.10.2
 （a）进入 &lt;code>C:\Windows\System32\drivers\etc&lt;/code> 路径。&lt;br>
 （b）打开 &lt;code>hosts&lt;/code> 文件并添加如下内容，然后保存。&lt;/p>
 &lt;pre tabindex="0">&lt;code>192.168.10.201 minibase-01
-&lt;/code>&lt;/pre></description></item></channel></rss>
+&lt;/code>&lt;/pre></description></item><item><title>Nacos 服务注册 &amp; 配置中心</title><link>https://hidlestone.github.io/blog/infrastructure/component/nacos%E6%9C%8D%E5%8A%A1%E6%B3%A8%E5%86%8C--%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83/</link><pubDate>Mon, 01 Feb 2021 11:17:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/infrastructure/component/nacos%E6%9C%8D%E5%8A%A1%E6%B3%A8%E5%86%8C--%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83/</guid><description>&lt;h2 id="一简介">一、简介&lt;/h2>&lt;h3 id="11nacos">1.1、Nacos&lt;/h3>&lt;p>前四个字母分别为 &lt;code>Naming&lt;/code> 和 &lt;code>Configuration&lt;/code> 的前两个字母，最后的 s 为 &lt;code>Service&lt;/code>。&lt;/p>
+&lt;h3 id="12是什么">1.2、是什么&lt;/h3>&lt;p>一个更易于构建云原生应用的动态服务发现，配置管理和服务管理中心。 &lt;br>
+&lt;code>Nacos: Dynamic Naming and Configuration Service&lt;/code>。&lt;br>
+&lt;code>Nacos 就是注册中心 + 配置中心的组合 &lt;/code>。等价于，&lt;code>Nacos = Eureka+Config+Bus&lt;/code>。&lt;/p>
+&lt;h3 id="13作用">1.3、作用&lt;/h3>&lt;p>替代 Eureka 做服务注册中心。 &lt;br>
+代替 COnfig 做服务配置中心。&lt;/p>
+&lt;h3 id="14下载">1.4、下载&lt;/h3>&lt;pre tabindex="0">&lt;code>https://github.com/alibaba/Nacos
+&lt;/code>&lt;/pre>&lt;p>官方文档：&lt;/p>
+&lt;pre tabindex="0">&lt;code>https://nacos.io/zh-cn/index.html
+https://spring-cloud-alibaba-group.github.io/github-pages/greenwich/spring-cloud-alibaba.html#_spring_cloud alibaba_nacos_discovery
+&lt;/code>&lt;/pre>&lt;h3 id="15各注册中心比较">1.5、各注册中心比较&lt;/h3>&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>服务注册与发现框架&lt;/th>
+&lt;th>CAP 模型&lt;/th>
+&lt;th>控制台管理&lt;/th>
+&lt;th>社区活跃度&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>Eureka&lt;/td>
+&lt;td>AP&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>低 (2.x 版本闭源)&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Zookeeper&lt;/td>
+&lt;td>CP&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>中&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Consul&lt;/td>
+&lt;td>CP&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>高&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Nacos&lt;/td>
+&lt;td>AP&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>高&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>据说 Nacos 在阿里巴巴内部有超过 10 万的实例运行，已经过了类似双十一等各种大型流量的考验&lt;/p>
+&lt;h2 id="二安装运行-nacos">二、安装运行 Nacos&lt;/h2>&lt;p>本地 &lt;code>Java8 + Maven&lt;/code> 环境已经 OK 。
+先从官网下载 Nacos ：&lt;/p>
+&lt;pre tabindex="0">&lt;code>https://github.com/alibaba/nacos/releases/tag/1.1.4
+&lt;/code>&lt;/pre>&lt;p>解压安装包，直接运行 bin 目录下的 &lt;code>startup.cmd&lt;/code> 。&lt;br>
+默认账号密码都是 &lt;code>nacos&lt;/code> 。 &lt;br>
+命令运行成功后直接访问 http://localhost:8848/nacos`&lt;/p>
+&lt;h2 id="三nacos-作为服务注册中心">三、Nacos 作为服务注册中心&lt;/h2>&lt;p>全景图：&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/2345439865.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;p>Nacos 和 CAP：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>特性&lt;/th>
+&lt;th>Nacos&lt;/th>
+&lt;th>Eureka&lt;/th>
+&lt;th>Consul&lt;/th>
+&lt;th>CoreDNS&lt;/th>
+&lt;th>ZooKeeper&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>一致性协议&lt;/td>
+&lt;td>CP+AP&lt;/td>
+&lt;td>AP&lt;/td>
+&lt;td>CP&lt;/td>
+&lt;td>/&lt;/td>
+&lt;td>CP&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>健康检查&lt;/td>
+&lt;td>TCP/HTTP/MySQL/Client Beat&lt;/td>
+&lt;td>Client Beat&lt;/td>
+&lt;td>TCP/HTTP/gRPC/Cmd&lt;/td>
+&lt;td>/&lt;/td>
+&lt;td>Client Beat&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>负载均衡&lt;/td>
+&lt;td>权重/DSL/metadata/CMDB&lt;/td>
+&lt;td>Ribbon&lt;/td>
+&lt;td>Fabio&lt;/td>
+&lt;td>RR&lt;/td>
+&lt;td>/&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>雪崩保护&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>自动注销实例&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>访问协议&lt;/td>
+&lt;td>HTTP/DNS/UDP&lt;/td>
+&lt;td>HTTP&lt;/td>
+&lt;td>HTTP/DNS&lt;/td>
+&lt;td>DNS&lt;/td>
+&lt;td>TCP&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>监听支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>多数据中心&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>跨注册中心&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>SpringCloud 集成&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Dubbo 集成&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>K8s 集成&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>支持&lt;/td>
+&lt;td>不支持&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/4038426499.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="四nacos-作为服务配置中心">四、Nacos 作为服务配置中心&lt;/h2>&lt;p>Nacos 中的匹配规则见：&lt;code>https://nacos.io/zh-cn/docs/quick-start-spring-cloud.html&lt;/code>&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/1856437220.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="41nacos-作为配置中心---分类配置">4.1、Nacos 作为配置中心 - 分类配置&lt;/h3>&lt;p>多环境多项目管理&lt;/p>
+&lt;pre tabindex="0">&lt;code>问题 1:
+实际开发中，通常一个系统会准备 dev 开发环境 test 测试环境 prod 生产环境。如何保证指定环境启动时服务能正确读取到 Nacos 上相应环境的配置文件呢？
+问题 2:
+一个大型分布式微服务系统会有很多微服务子项目,
+每个微服务项目又都会有相应的开发环境、测试环境、预发环境、正式环境..…那怎么对这些微服务配置进行管理呢？
+&lt;/code>&lt;/pre>&lt;p>配置管理：
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/2820539775.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+命名空间：&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/3155281898.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h3 id="42namespace--group--dataid-三者关系">4.2、&lt;code>Namespace + Group + DataID&lt;/code> 三者关系&lt;/h3>&lt;p>类似 Java 里面的 package 名和类名最外层的 &lt;code>namespace&lt;/code> 是可以用于区分部署环境的, &lt;code>Group&lt;/code> 和 &lt;code>DatalD&lt;/code> 逻辑上区分两个目标对象。&lt;/p>
+&lt;p>默认情况：&lt;code>Namespace=public, Group=DEFAULT_GROUP，默认 Cluster 是 DEFAULT&lt;/code>&lt;/p>
+&lt;p>&lt;strong>Nacos&lt;/strong> 默认的命名空间是 public, &lt;code>Namespace&lt;/code> 主要用来实现隔离。&lt;br>
+比方说我们现在有三个环境：开发、测试、生产环境，我们就可以创建三个 Namespace，不同的 Namespace 之间是隔离的。&lt;br>
+&lt;code>Group&lt;/code> 默认是 DEFAULT_GROUP, Group 可以把不同的微服务划分到同一个分组里面去。&lt;br>
+&lt;code>Service&lt;/code> 就是微服务，一个 Service 可以包含多个 Cluster (集群) ，Nacos 默认 Cluster 是 DEFAULT, Cluster
+是对指定微服务的一个虚拟划分。比方说为了容灾，将 Service 微服务分别部署在了杭州机房和广州机房。&lt;br>
+这时就可以给杭州机房的 Service 微服务起一个集群名称（HZ）给广州机房的 Service 微服务起一个集群名称 (GZ)
+，还可以尽量让同一个机房的微服务互相调用，以提升性能。&lt;br>
+最后是 &lt;code>Instance&lt;/code>，就是微服务的实例。&lt;/p>
+&lt;h4 id="421dataid-方案">4.2.1、DataID 方案&lt;/h4>&lt;p>&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/3451011980.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h4 id="422group-方案">4.2.2、Group 方案&lt;/h4>&lt;p>&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/2061281893.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h4 id="423namespace-方案">4.2.3、Namespace 方案&lt;/h4>&lt;p>&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/3595160554.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/1094341260.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p>
+&lt;h2 id="五nacos-集群和持久化">五、Nacos 集群和持久化&lt;/h2>&lt;p>官网架构图：&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/1284366790.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+真实情况：&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/4038554938.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;br>
+默认 Nacos 使用嵌入式数据库实现数据的存储。所以, 如果启动多个默认配置下的 Nacos 节点, 数据存储是存在一致性问题的。为了解决这个问题，Nacos
+采用了集中式存储的方式来支持集群化部署，目前只支持 MySQL 的存储。 &lt;br>
+Nacos 支持三种部署模式&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>单机模式&lt;/code>- 用于测试和单机试用。&lt;/li>
+&lt;li>&lt;code>集群模式&lt;/code>- 用于生产环境，确保高可用。&lt;/li>
+&lt;li>&lt;code>多集群模式&lt;/code>- 用于多数据中心场景。&lt;/li>
+&lt;/ul>
+&lt;p>单机模式支持 mysql &lt;br>
+在 0.7 版本之前，在单机模式时 nacos 使用嵌入式数据库实现数据的存储，不方便观察数据存储的基本情况。0.7 版本增加了支持 mysql
+数据源能力，具体的操作步骤： &lt;br>
+1、安装数据库，版本要求：&lt;code>5.6.5+&lt;/code>&lt;br>
+2、初始化 mysql 数据库，数据库初始化文件：&lt;code>nacos-mysql.sql&lt;/code>&lt;br>
+3、修改 &lt;code>conf/application.properties&lt;/code> 文件，增加支持 mysql 数据源配置 (目前只支持 mysql) ，添加 mysql 数据源的
+url、用户名和密码。&lt;/p>
+&lt;pre tabindex="0">&lt;code>spring.datasource.platform-mysql
+db.num-1
+db.url.0-jdbc:mysql://11.162.196.16:3306/nacos_devtest?characterEncoding-utf8&amp;amp;connectTimeout-100edb.user=nacos_devtestdb.password=youdontknow
+&lt;/code>&lt;/pre>&lt;p>再以单机模式启动 nacos，nacos 所有写嵌入式数据库的数据都写到了 mysql。&lt;/p>
+&lt;p>高可用小总结：&lt;br>
+&lt;figure>
+&lt;img src="https://hidlestone.github.io/images/infrastructure/component/nacos/2597095991.png" alt="" loading="lazy" />
+&lt;/figure>
+&lt;/p></description></item></channel></rss>
