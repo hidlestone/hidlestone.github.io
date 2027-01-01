@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>RabbitMQ on PeifengZhuang</title><link>https://hidlestone.github.io/tags/rabbitmq/</link><description>Recent content in RabbitMQ on PeifengZhuang created by</description><generator>Hugo -- gohugo.io</generator><language>zh</language><managingEditor>qiaoxiazhimin@gmail.com (PeifengZhuang)</managingEditor><webMaster>qiaoxiazhimin@gmail.com (PeifengZhuang)</webMaster><copyright>2026 PeifengZhuang All rights reserved</copyright><lastBuildDate>Sat, 25 Mar 2023 09:43:00 +0000</lastBuildDate><atom:link href="https://hidlestone.github.io/tags/rabbitmq/index.xml" rel="self" type="application/rss+xml"/><item><title>RabbitMQ</title><link>https://hidlestone.github.io/blog/bigdata/rabbitmq/rabbitmq/</link><pubDate>Sat, 25 Mar 2023 09:43:00 +0000</pubDate><author>qiaoxiazhimin@gmail.com (PeifengZhuang)</author><guid>https://hidlestone.github.io/blog/bigdata/rabbitmq/rabbitmq/</guid><description>&lt;h2 id="一消息队列">一、消息队列&lt;/h2>&lt;h3 id="11简介">1.1、简介&lt;/h3>&lt;p>消息队列是实现应用程序和应用程序之间通信的中间件产品。
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3777908477.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3777908477.png" alt="" loading="lazy" />
 &lt;/figure>
 消息队列底层实现的两大主流方式&lt;/p>
 &lt;ul>
@@ -13,11 +13,11 @@
 &lt;/li>
 &lt;/ul>
 &lt;h3 id="12amqp-和-jms-对比">1.2、AMQP 和 JMS 对比&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq622615821.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/622615821.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="13各主流-mq-产品对比">1.3、各主流 MQ 产品对比&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq2921402828.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2921402828.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h2 id="二rabbitmq-简介">二、RabbitMQ 简介&lt;/h2>&lt;h3 id="21介绍">2.1、介绍&lt;/h3>&lt;p>官网地址：&lt;a href="https://www.rabbitmq.com/">https://www.rabbitmq.com/&lt;/a>
@@ -25,20 +25,20 @@ RabbitMQ 是一款基于 AMQP、由 Erlang 语言开发的消息队列产品，2
 下载 erlang：&lt;a href="http://www.erlang.org/downloads">http://www.erlang.org/downloads&lt;/a>
 下载 RabbitMQ：&lt;a href="http://www.rabbitmq.com/download.html">http://www.rabbitmq.com/download.html&lt;/a>&lt;/p>
 &lt;h3 id="22rabbitmq-体系结构">2.2、RabbitMQ 体系结构&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq1526099318.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1526099318.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h2 id="三-rabbitmq-工作模式">三、 RabbitMQ 工作模式&lt;/h2>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq4031043160.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/4031043160.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="31work-queues">3.1、&lt;code>Work Queues&lt;/code>&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq1667418771.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1667418771.png" alt="" loading="lazy" />
 &lt;/figure>
 多个消费者监听同一个队列，则各消费者之间对同一个消息是竞争的关系。
 Work Queues 工作模式适用于任务较重或任务较多的情况，多消费者分摊任务可以提高消息处理的效率。&lt;/p>
 &lt;h3 id="32publishsubscribe">3.2、&lt;code>Publish/Subscribe&lt;/code>&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq3294175851.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3294175851.png" alt="" loading="lazy" />
 &lt;/figure>
 组件之间关系：&lt;/p>
 &lt;ul>
@@ -52,7 +52,7 @@ Work Queues 工作模式适用于任务较重或任务较多的情况，多消�
 &lt;li>Subscribe：订阅，这里只要把队列和交换机绑定，事实上就形成了一种订阅关系。&lt;/li>
 &lt;/ul>
 &lt;h3 id="33routing">3.3、&lt;code>Routing&lt;/code>&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq3462299028.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3462299028.png" alt="" loading="lazy" />
 &lt;/figure>
 通过『路由绑定』的方式，把交换机和队列关联起来。
 交换机和队列通过路由键进行绑定。
@@ -65,11 +65,11 @@ Work Queues 工作模式适用于任务较重或任务较多的情况，多消�
 &lt;/ul>
 &lt;p>如果一个交换机通过相同的 routing key 绑定了多个队列，就会有广播效果。
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq2652264030.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2652264030.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="34topics">3.4、&lt;code>Topics&lt;/code>&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/4290031693.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/4290031693.png" alt="" loading="lazy" />
 &lt;/figure>
 Topic 类型与 Direct 相比，都是可以根据 RoutingKey 把消息路由到不同的队列。只不过 Topic 类型 Exchange 可以让队列在绑定
 Routing key 的时候使用通配符。
@@ -79,12 +79,12 @@ Routingkey 一般都是由一个或多个单词组成，多个单词之间以 &l
 &lt;li>&lt;code>#&lt;/code>：匹配零个或多个词。&lt;/li>
 &lt;li>&lt;code>*&lt;/code>：匹配一个词。
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/135174683.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/135174683.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/li>
 &lt;/ul>
 &lt;h3 id="35rpc">3.5、&lt;code>RPC&lt;/code>&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3003185359.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3003185359.png" alt="" loading="lazy" />
 &lt;/figure>
 远程过程调用，本质上是同步调用，和我们使用 OpenFeign 调用远程接口一样。
 所以这不是典型的消息队列工作方式，就不展开说明了。&lt;/p>
@@ -150,7 +150,7 @@ log.info (dateString);
 &lt;li>1、在生产者端进行确认，具体操作中我们会分别针对交换机和队列来确认，如果没有成功发送到消息队列服务器上，那就可以尝试重新发送。&lt;/li>
 &lt;li>2、为目标交换机指定备份交换机，当目标交换机投递失败时，把消息投递至备份交换机。&lt;/li>
 &lt;/ul>
-&lt;h4 id="511生产端确认">5.1.1、生产端确认&lt;/h4>&lt;p>&lt;strong>1、yaml&lt;/strong>
+&lt;h4 id="511生产端确认">5.1.1、生产端确认&lt;/h4>&lt;p>&lt;strong>1、yaml&lt;/strong>&lt;br>
 注意：&lt;code>publisher-confirm-type&lt;/code> 和 &lt;code>publisher-returns&lt;/code> 是两个必须要增加的配置，如果没有则功能不生效。&lt;/p>
 &lt;pre tabindex="0">&lt;code>spring:
 rabbitmq:
@@ -161,20 +161,54 @@ password: 123456
 virtual-host: /
 publisher-confirm-type: CORRELATED # 交换机的确认
 publisher-returns: true # 队列的确认
-&lt;/code>&lt;/pre>&lt;p>**2、创建配置类 **
+&lt;/code>&lt;/pre>&lt;p>&lt;strong>2、创建配置类&lt;/strong>&lt;br>
 这里需要声明回调函数来接收 RabbitMQ 服务器返回的确认信息：&lt;/p>
-&lt;pre tabindex="0">&lt;code>| 方法名 | 方法功能 | 所属接口 | 接口所属类 |
-| ----------------- | ------------------------ | --------------- | -------------- |
-| confirm () | 确认消息是否发送到交换机 | ConfirmCallback | RabbitTemplate |
-| returnedMessage () | 确认消息是否发送到队列 | ReturnsCallback | RabbitTemplate |
-&lt;/code>&lt;/pre>&lt;p>然后，就是对 RabbitTemplate 的功能进行增强，因为回调函数所在对象必须设置到 RabbitTemplate 对象中才能生效。
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>方法名&lt;/th>
+&lt;th>方法功能&lt;/th>
+&lt;th>所属接口&lt;/th>
+&lt;th>接口所属类&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>confirm ()&lt;/td>
+&lt;td>确认消息是否发送到交换机&lt;/td>
+&lt;td>ConfirmCallback&lt;/td>
+&lt;td>RabbitTemplate&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>returnedMessage ()&lt;/td>
+&lt;td>确认消息是否发送到队列&lt;/td>
+&lt;td>ReturnsCallback&lt;/td>
+&lt;td>RabbitTemplate&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>然后，就是对 RabbitTemplate 的功能进行增强，因为回调函数所在对象必须设置到 RabbitTemplate 对象中才能生效。
 原本 RabbitTemplate 对象并没有生产者端消息确认的功能，要给它设置对应的组件才可以。
 而设置对应的组件，需要调用 RabbitTemplate 对象下面两个方法：&lt;/p>
-&lt;pre tabindex="0">&lt;code>| 设置组件调用的方法 | 所需对象类型 |
-| -------------------- | ----------------------- |
-| setConfirmCallback () | ConfirmCallback 接口类型 |
-| setReturnCallback () | ReturnCallback 接口类型 |
-&lt;/code>&lt;/pre>&lt;p>**3、配置类代码 **
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>设置组件调用的方法&lt;/th>
+&lt;th>所需对象类型&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>setConfirmCallback ()&lt;/td>
+&lt;td>ConfirmCallback 接口类型&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>setReturnCallback ()&lt;/td>
+&lt;td>ReturnCallback 接口类型&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>&lt;strong>3、配置类代码&lt;/strong>&lt;br>
 yaml：&lt;/p>
 &lt;pre tabindex="0">&lt;code>spring:
 rabbitmq:
@@ -242,20 +276,20 @@ correlationData
 &lt;/code>&lt;/pre>&lt;h4 id="512备份交换机">5.1.2、备份交换机&lt;/h4>&lt;p>注意：备份交换机一定要选择 fanout 类型，因为原交换机转入备份交换机时并不会指定路由键。
 创建备份交换机：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/730187655.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/730187655.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/1665495969.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1665495969.png" alt="" loading="lazy" />
 &lt;/figure>
 创建备份交换机要绑定的队列：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3339017543.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3339017543.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/1105668304.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1105668304.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/688577194.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/688577194.png" alt="" loading="lazy" />
 &lt;/figure>
 针对备份队列创建消费端监听器：&lt;/p>
 &lt;pre tabindex="0">&lt;code>public static final String EXCHANGE_DIRECT_BACKUP = &amp;#34;exchange.direct.order.backup&amp;#34;;
@@ -306,8 +340,7 @@ RabbitMQ 服务器重启之后，刚才临时性的交换机和队列都没了�
 参数列表：&lt;/p>
 &lt;ul>
 &lt;li>&lt;code>long deliveryTag&lt;/code> Broker 给每一条进入队列的消息都设定一个唯一标识。&lt;/li>
-&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回
-ACK 信息。&lt;/li>
+&lt;li>&lt;code>boolean multiple&lt;/code> 取值为 true：为小于、等于 deliveryTag 的消息批量返回 ACK 信息取值为 false：仅为指定的 deliveryTag 返回 ACK 信息。&lt;/li>
 &lt;/ul>
 &lt;p>&lt;code>basicNack ()&lt;/code> 给 Broker 返回 NACK 信息，表示消息在消费端消费失败，此时 Broker 的后续操作取决于参数 requeue 的值。
 参数列表：&lt;/p>
@@ -389,11 +422,11 @@ channel.basicReject (deliveryTag, false);
 &lt;li>4、deliveryTag 消息的唯一标识，查找具体某一条消息的依据。&lt;/li>
 &lt;/ul>
 &lt;h4 id="536流程">5.3.6、流程&lt;/h4>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/4284211176.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/4284211176.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h2 id="六交付标签机制">六、交付标签机制&lt;/h2>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2689721194.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2689721194.png" alt="" loading="lazy" />
 &lt;/figure>
 deliveryTag 是一个 64 位整数。
 消费端把消息处理结果 ACK、NACK、Reject 等返回给 Broker 之后，Broker 需要对对应的消息执行后续操作，例如删除消息、重新排队或标记为死信等等那么
@@ -423,11 +456,11 @@ prefetch: 1 # 设置每次最多从消息队列服务器取回多少消息
 &lt;li>如果两个层面都做了设置，那么哪个时间短，哪个生效。&lt;/li>
 &lt;/ul>
 &lt;h3 id="81队列层面设置">8.1、队列层面设置&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3015600569.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3015600569.png" alt="" loading="lazy" />
 &lt;/figure>
 设置绑定关系：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/426860266.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/426860266.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;p>测试：
@@ -435,7 +468,7 @@ prefetch: 1 # 设置每次最多从消息队列服务器取回多少消息
 向设置了过期时间的队列中发送 100 条消息。
 等 10 秒后，看是否全部被过期删除。
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/679451282.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/679451282.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="82消息层面设置">8.2、消息层面设置&lt;/h3>&lt;pre tabindex="0">&lt;code>import org.springframework.amqp.core.Message;
@@ -456,7 +489,7 @@ ROUTING_KEY,
 }
 &lt;/code>&lt;/pre>&lt;p>发送到普通队列上：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/1871311773.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1871311773.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h2 id="九死信和死信队列">九、死信和死信队列&lt;/h2>&lt;p>概念：当一个消息无法被消费，它就变成了死信。
@@ -481,14 +514,14 @@ ROUTING_KEY,
 &lt;/ul>
 &lt;h4 id="912创建正常交换机和正常队列">9.1.2、创建正常交换机和正常队列&lt;/h4>&lt;p>注意：一定要注意正常队列有诸多限定和设置，这样才能让无法处理的消息进入死信交换机
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3134238732.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3134238732.png" alt="" loading="lazy" />
 &lt;/figure>
 正常交换机：exchange.normal.video
 正常队列：queue.normal.video
 正常路由键：routing.key.normal.video&lt;/p>
 &lt;p>全部设置完成后参照如下细节：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/382264987.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/382264987.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="92消费端拒收消息">9.2、消费端拒收消息&lt;/h3>&lt;h4 id="921发送消息的代码">9.2.1、发送消息的代码&lt;/h4>&lt;pre tabindex="0">&lt;code>@Test
@@ -534,11 +567,11 @@ channel.basicAck (message.getMessageProperties ().getDeliveryTag (), false);
 &lt;/code>&lt;/pre>&lt;p>3、执行效果
 正常队列的参数如下图所示：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3787312808.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3787312808.png" alt="" loading="lazy" />
 &lt;/figure>
 生产者发送 20 条消息之后，消费端死信队列接收到前 10 条消息：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3301138332.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3301138332.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="94消息超时未消费">9.4、消息超时未消费&lt;/h3>&lt;p>1、发送消息的代码
@@ -553,25 +586,25 @@ ROUTING_KEY_NORMAL,
 }
 &lt;/code>&lt;/pre>&lt;p>2、执行效果
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3030318763.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3030318763.png" alt="" loading="lazy" />
 &lt;/figure>
 因为没有消费端监听程序，所以消息未超时前滞留在队列中：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3548465755.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3548465755.png" alt="" loading="lazy" />
 &lt;/figure>
 消息超时后，进入死信队列：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/4144332461.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/4144332461.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h2 id="十延迟队列">十、延迟队列&lt;/h2>&lt;p>推迟一段时间后执行指定操作。&lt;/p>
 &lt;h3 id="101基于死信的延迟队列">10.1、基于死信的延迟队列&lt;/h3>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/6281329.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/6281329.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="102基于插件的延迟队列">10.2、基于插件的延迟队列&lt;/h3>&lt;p>&lt;a href="https://github.com/rabbitmq/rabbitmq-delayed-message-exchange">https://github.com/rabbitmq/rabbitmq-delayed-message-exchange&lt;/a>&lt;/p>
 &lt;h2 id="十一事务消息">十一、事务消息&lt;/h2>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/1040278731.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1040278731.png" alt="" loading="lazy" />
 &lt;/figure>
 总结：&lt;/p>
 &lt;ul>
@@ -598,16 +631,16 @@ rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING_KEY, &amp;#34;I am a dragon
 &lt;/ul>
 &lt;p>未设置惰性模式时队列的持久化机制：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/153289992.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/153289992.png" alt="" loading="lazy" />
 &lt;/figure>
 惰性队列的工作方式：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3853458060.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3853458060.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="121创建惰性队列">12.1、创建惰性队列&lt;/h3>&lt;p>官网说明：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/1337591646.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/1337591646.png" alt="" loading="lazy" />
 &lt;/figure>
 队列可以创建为默认或惰性模式，模式指定方式是：&lt;/p>
 &lt;ul>
@@ -675,7 +708,7 @@ log.info(&amp;#34;消费端接收到消息：&amp;#34; + data);
 }
 &lt;/code>&lt;/pre>&lt;p>基于消费端 @RabbitListener 注解中的配置，自动创建了队列：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3347911144.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3347911144.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="123惰性队列应用场景">12.3、惰性队列：应用场景&lt;/h3>&lt;p>使用惰性队列的主要原因之一是支持非常长的队列（数百万条消息）。由于各种原因，排队可能会变得很长：&lt;/p>
@@ -702,21 +735,21 @@ RabbitMQ 官网建议在 1&lt;/del>5 之间设置消息的优先级（优先级�
 &lt;/ul>
 &lt;h3 id="131创建相关资源">13.1、创建相关资源&lt;/h3>&lt;p>创建交换机：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2093693591.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2093693591.png" alt="" loading="lazy" />
 &lt;/figure>
 创建队列：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3130688411.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3130688411.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2430723926.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2430723926.png" alt="" loading="lazy" />
 &lt;/figure>
 队列绑定交换机：
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/3144052880.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/3144052880.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2943068222.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2943068222.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p>
 &lt;h3 id="132测试代码">13.2、测试代码&lt;/h3>&lt;p>生产者：&lt;/p>
@@ -750,6 +783,6 @@ channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
 }
 }
 &lt;/code>&lt;/pre>&lt;p>&lt;figure>
-&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/2437555203.png" alt="" loading="lazy" />
+&lt;img src="https://hidlestone.github.io/images/bigData/rabbitmq/RabbitMQ/2437555203.png" alt="" loading="lazy" />
 &lt;/figure>
 &lt;/p></description></item></channel></rss>
